@@ -1,0 +1,121 @@
+diff --git a/src/app/dashboard/layout.tsx b/src/app/dashboard/layout.tsx
+index 6488420..ac85f62 100644
+--- a/src/app/dashboard/layout.tsx
++++ b/src/app/dashboard/layout.tsx
+@@ -1,12 +1,18 @@
+ import type { ReactNode } from 'react'
+ 
+ import { PageHeader } from '@/components/page-header'
++import { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'
++import { FeatureGate } from '@/features/feature-flags/feature-gate'
+ 
+ export default function DashboardLayout({ children }: { children: ReactNode }) {
+   return (
+     <section>
+       <PageHeader title="Dashboard" />
+-      {children}
++      <FeatureFlagsProvider>
++        <FeatureGate flag="dashboardV2" fallback={<p>Dashboard is not available</p>}>
++          {children}
++        </FeatureGate>
++      </FeatureFlagsProvider>
+     </section>
+   )
+ }
+diff --git a/src/app/dashboard/page.tsx b/src/app/dashboard/page.tsx
+index 8a53ca4..1604cbf 100644
+--- a/src/app/dashboard/page.tsx
++++ b/src/app/dashboard/page.tsx
+@@ -1,3 +1,13 @@
++'use client'
++
++import { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'
++
+ export default function DashboardPage() {
+-  return <p>Dashboard overview</p>
++  const v2 = useFeatureFlag('dashboardV2')
++  return (
++    <>
++      {v2 && <span>V2 enabled</span>}
++      <p>Dashboard overview</p>
++    </>
++  )
+ }
+diff --git a/src/features/feature-flags/feature-flags-provider.tsx b/src/features/feature-flags/feature-flags-provider.tsx
+new file mode 100644
+index 0000000..3b79e7a
+--- /dev/null
++++ b/src/features/feature-flags/feature-flags-provider.tsx
+@@ -0,0 +1,31 @@
++'use client'
++
++import { createContext, useEffect, useState } from 'react'
++import type { ReactNode } from 'react'
++
++export type FeatureFlags = Record<string, boolean>
++
++export const FeatureFlagsContext = createContext<FeatureFlags | null>(null)
++
++export function FeatureFlagsProvider({ children }: { children: ReactNode }) {
++  const [flags, setFlags] = useState<FeatureFlags | null>(null)
++
++  useEffect(() => {
++    let cancelled = false
++    fetch('/api/feature-flags')
++      .then((res) => res.json())
++      .then((data: FeatureFlags) => {
++        if (!cancelled) setFlags(data)
++      })
++      .catch(() => {
++        if (!cancelled) setFlags({})
++      })
++    return () => {
++      cancelled = true
++    }
++  }, [])
++
++  if (!flags) return null
++
++  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>
++}
+diff --git a/src/features/feature-flags/feature-gate.tsx b/src/features/feature-flags/feature-gate.tsx
+new file mode 100644
+index 0000000..8e5519e
+--- /dev/null
++++ b/src/features/feature-flags/feature-gate.tsx
+@@ -0,0 +1,18 @@
++'use client'
++
++import type { ReactNode } from 'react'
++
++import { useFeatureFlag } from './use-feature-flag'
++
++export function FeatureGate({
++  flag,
++  fallback,
++  children,
++}: {
++  flag: string
++  fallback: ReactNode
++  children: ReactNode
++}) {
++  const enabled = useFeatureFlag(flag)
++  return enabled ? children : fallback
++}
+diff --git a/src/features/feature-flags/use-feature-flag.ts b/src/features/feature-flags/use-feature-flag.ts
+new file mode 100644
+index 0000000..292f4da
+--- /dev/null
++++ b/src/features/feature-flags/use-feature-flag.ts
+@@ -0,0 +1,11 @@
++'use client'
++
++import { use } from 'react'
++
++import { FeatureFlagsContext } from './feature-flags-provider'
++
++export function useFeatureFlag(name: string): boolean {
++  const flags = use(FeatureFlagsContext)
++  if (!flags) throw new Error('useFeatureFlag must be used within FeatureFlagsProvider')
++  return flags[name] === true
++}

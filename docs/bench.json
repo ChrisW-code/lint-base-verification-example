@@ -1,0 +1,128 @@
+{
+  "machine": {
+    "cpu": "Apple M3 Pro",
+    "cores": 11,
+    "node": "v26.12.1",
+    "eslint": "9.39.5",
+    "date": "2026-12-21"
+  },
+  "toy": {
+    "lintMd": {
+      "medianMs": 481,
+      "minMs": 478.5,
+      "maxMs": 482.8,
+      "runs": [
+        478.5,
+        482.8,
+        482.4,
+        481,
+        478.5
+      ]
+    },
+    "lintArch": {
+      "medianMs": 482.1,
+      "minMs": 478.2,
+      "maxMs": 487.1,
+      "runs": [
+        478.2,
+        487.1,
+        482.1,
+        479.2,
+        483.2
+      ]
+    },
+    "hookMd": {
+      "medianMs": 405.3,
+      "minMs": 404.6,
+      "maxMs": 408.5,
+      "runs": [
+        408.5,
+        408.3,
+        404.9,
+        405.3,
+        404.6
+      ]
+    },
+    "hookArch": {
+      "medianMs": 406.6,
+      "minMs": 404.2,
+      "maxMs": 410.3,
+      "runs": [
+        410.3,
+        405.9,
+        406.6,
+        404.2,
+        408
+      ]
+    }
+  },
+  "real": {
+    "label": "production Next.js app (private)",
+    "files": 2484,
+    "fatalParseErrors": 0,
+    "parseOnly": {
+      "medianMs": 2722.1,
+      "minMs": 2704.2,
+      "maxMs": 2758.7,
+      "runs": [
+        2758.7,
+        2721.8,
+        2704.2,
+        2723.4,
+        2722.1
+      ]
+    },
+    "archRules": {
+      "medianMs": 3036,
+      "minMs": 3021.1,
+      "maxMs": 3059,
+      "runs": [
+        3021.1,
+        3051,
+        3059,
+        3036,
+        3035
+      ]
+    },
+    "archPlusRecommended": {
+      "medianMs": 3561.2,
+      "minMs": 3544,
+      "maxMs": 3573.2,
+      "runs": [
+        3561.2,
+        3573.2,
+        3544,
+        3556.3,
+        3569
+      ]
+    },
+    "perRuleMs": {
+      "arch/client-suffix-directive": 10.5,
+      "arch/server-only-marker": 0.6,
+      "arch/import-boundaries": 10.3,
+      "arch/no-children-gate": 0.5,
+      "arch/file-naming": 2,
+      "arch/no-default-export": 1.1
+    },
+    "violationsByRule": {
+      "arch/client-suffix-directive": 1798,
+      "arch/server-only-marker": 0,
+      "arch/import-boundaries": 280,
+      "arch/no-children-gate": 0,
+      "arch/file-naming": 58,
+      "arch/no-default-export": 209
+    },
+    "singleFileArch": {
+      "medianMs": 253.1,
+      "minMs": 252,
+      "maxMs": 255.8,
+      "runs": [
+        255.8,
+        253.1,
+        254.3,
+        252.3,
+        252
+      ]
+    }
+  }
+}

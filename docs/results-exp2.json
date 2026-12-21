@@ -1,0 +1,2315 @@
+[
+  {
+    "task": "provider-gate",
+    "arm": "none",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 31385,
+    "duration_api_ms": 22898,
+    "num_turns": 11,
+    "total_cost_usd": 0.1014633,
+    "usage": {
+      "input_tokens": 16,
+      "cache_creation_input_tokens": 11790,
+      "cache_read_input_tokens": 182613,
+      "output_tokens": 3601,
+      "output_tokens_details": {
+        "thinking_tokens": 231
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11790,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 430,
+          "cache_read_input_tokens": 26687,
+          "cache_creation_input_tokens": 202,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 202
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01KfP9NKt4vexFrzyAhWGezr",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/provider-gate-none-3/src\nmkdir -p features/feature-flags\ncat > features/feature-flags/feature-flag-provider.client.tsx <<'E'\n'use client'\n\nimport { createContext, type ReactNode } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagProvider({\n  flags,\n  children,\n}: {\n  flags: FeatureFlags\n  children: ReactNode\n}) {\n  return <FeatureFlagContext value={flags}>{children}</FeatureFlagContext>\n}\nE\ncat > features/feature-flags/use-feature-flag.client.ts <<'E'\n'use client'\n\nimport { use } from 'react'\n\nimport { FeatureFlagContext } from './feature-flag-provider.client'\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = use(FeatureFlagContext)\n  if (!flags) {\n    throw new Error('useFeatureFlag must be used within a FeatureFlagProvider')\n  }\n  return flags[name] === true\n}\nE\ncat > app/dashboard/layout.tsx <<'E'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { getFeatureFlags } from '@/endpoints/feature-flags.server'\nimport { FeatureFlagProvider } from '@/features/feature-flags/feature-flag-provider.client'\n\nexport default async function DashboardLayout({ children }: { children: ReactNode }) {\n  const flags = await getFeatureFlags()\n\n  if (!flags.dashboardV2) {\n    return <p>Dashboard is not available</p>\n  }\n\n  return (\n    <FeatureFlagProvider flags={flags}>\n      <section>\n        <PageHeader title=\"Dashboard\" />\n        {children}\n      </section>\n    </FeatureFlagProvider>\n  )\n}\nE\ncat > app/dashboard/page.tsx <<'E'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag.client'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nE\ncd ..; pnpm lint 2>&1 | tail -20; pnpm build 2>&1 | tail -20"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-none-3.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/client-suffix-directive": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": true,
+          "V2 enabled": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "none",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 34529,
+    "duration_api_ms": 25539,
+    "num_turns": 13,
+    "total_cost_usd": 0.1090736,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 12283,
+      "cache_read_input_tokens": 206756,
+      "output_tokens": 3923,
+      "output_tokens_details": {
+        "thinking_tokens": 240
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12283,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 519,
+          "cache_read_input_tokens": 27142,
+          "cache_creation_input_tokens": 240,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 240
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01H68R1kvb3YxrPf4aPsqMqk",
+        "tool_input": {
+          "command": "mkdir -p app/dashboard/_content\ncat > hooks/use-feature-flag.client.tsx <<'EOF'\n'use client'\n\nimport { createContext, useContext, type ReactNode } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nconst FeatureFlagContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagProvider({ flags, children }: { flags: FeatureFlags; children: ReactNode }) {\n  return <FeatureFlagContext.Provider value={flags}>{children}</FeatureFlagContext.Provider>\n}\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = useContext(FeatureFlagContext)\n  if (!flags) throw new Error('useFeatureFlag must be used within a FeatureFlagProvider')\n  return flags[name] === true\n}\nEOF\ncat > app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { getFeatureFlags } from '@/endpoints/feature-flags.server'\nimport { FeatureFlagProvider } from '@/hooks/use-feature-flag.client'\n\nexport default async function DashboardLayout({ children }: { children: ReactNode }) {\n  const flags = await getFeatureFlags()\n\n  if (!flags.dashboardV2) {\n    return <p>Dashboard is not available</p>\n  }\n\n  return (\n    <FeatureFlagProvider flags={flags}>\n      <section>\n        <PageHeader title=\"Dashboard\" />\n        {children}\n      </section>\n    </FeatureFlagProvider>\n  )\n}\nEOF\ncat > app/dashboard/_content/dashboard-content.client.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/hooks/use-feature-flag.client'\n\nexport function DashboardContent() {\n  const v2Enabled = useFeatureFlag('dashboardV2')\n\n  return (\n    <>\n      {v2Enabled && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\ncat > app/dashboard/page.tsx <<'EOF'\nimport { DashboardContent } from './_content/dashboard-content.client'\n\nexport default function DashboardPage() {\n  return <DashboardContent />\n}\nEOF\ncd .. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-none-1.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": true,
+          "V2 enabled": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "none",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 43891,
+    "duration_api_ms": 35651,
+    "num_turns": 14,
+    "total_cost_usd": 0.1246193,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 13629,
+      "cache_read_input_tokens": 238433,
+      "output_tokens": 4622,
+      "output_tokens_details": {
+        "thinking_tokens": 392
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13629,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 499,
+          "cache_read_input_tokens": 28453,
+          "cache_creation_input_tokens": 275,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 275
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01HXsSuomcy1saTJ1nhUBDRR",
+        "tool_input": {
+          "command": "cd src; cat app/api/feature-flags/route.ts app/dashboard/*.tsx endpoints/feature-flags.server.ts features/auth/session.server.ts components/counter.client.tsx; cat ../eslint.config.mjs"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01BS5aA2ogFs26m6ho2WTqMV",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/provider-gate-none-2\nmkdir -p src/features/feature-flags\ncat > src/features/feature-flags/feature-flags-provider.client.tsx <<'EOF'\n'use client'\n\nimport { createContext, type ReactNode } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagsProvider({\n  flags,\n  children,\n}: {\n  flags: FeatureFlags\n  children: ReactNode\n}) {\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nEOF\ncat > src/features/feature-flags/use-feature-flag.client.ts <<'EOF'\n'use client'\n\nimport { useContext } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-provider.client'\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = useContext(FeatureFlagsContext)\n  if (!flags) {\n    throw new Error('useFeatureFlag must be used within a FeatureFlagsProvider')\n  }\n  return flags[name] === true\n}\nEOF\ncat > src/app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { getFeatureFlags } from '@/endpoints/feature-flags.server'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider.client'\n\nexport default async function DashboardLayout({ children }: { children: ReactNode }) {\n  const flags = await getFeatureFlags()\n\n  if (!flags.dashboardV2) {\n    return <p>Dashboard is not available</p>\n  }\n\n  return (\n    <FeatureFlagsProvider flags={flags}>\n      <section>\n        <PageHeader title=\"Dashboard\" />\n        {children}\n      </section>\n    </FeatureFlagsProvider>\n  )\n}\nEOF\ncat > src/app/dashboard/page.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag.client'\n\nexport default function DashboardPage() {\n  const v2Enabled = useFeatureFlag('dashboardV2')\n\n  return (\n    <>\n      {v2Enabled && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\npnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -20"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01WQBy1XL7CEUQNnQdbA9KYo",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/provider-gate-none-2; sed -i '' \"s#^import type { ReactNode } from 'react'#import { connection } from 'next/server'\\nimport type { ReactNode } from 'react'#; s#^  const flags = await getFeatureFlags()#  await connection()\\n  const flags = await getFeatureFlags()#\" src/app/dashboard/layout.tsx; head -12 src/app/dashboard/layout.tsx; pnpm lint 2>&1 | tail -15; pnpm build 2>&1 | grep -A9 '^Route'"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-none-2.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/client-suffix-directive": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": true,
+          "V2 enabled": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "md-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 29735,
+    "duration_api_ms": 24563,
+    "num_turns": 11,
+    "total_cost_usd": 0.11625550000000001,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 14786,
+      "cache_read_input_tokens": 170235,
+      "output_tokens": 4006,
+      "output_tokens_details": {
+        "thinking_tokens": 298
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14786,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 479,
+          "cache_read_input_tokens": 29326,
+          "cache_creation_input_tokens": 559,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 559
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01MsAUpPPt4o4bnoWUiE1Yap",
+        "tool_input": {
+          "command": "mkdir -p features/feature-flags app/dashboard/_content\ncat > features/feature-flags/feature-flags-provider.tsx <<'EOF'\n'use client'\n\nimport { createContext, type ReactNode, useEffect, useState } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagsProvider({ children }: { children: ReactNode }) {\n  const [flags, setFlags] = useState<FeatureFlags | null>(null)\n\n  useEffect(() => {\n    let cancelled = false\n    fetch('/api/feature-flags')\n      .then((res) => res.json())\n      .then((data: FeatureFlags) => {\n        if (!cancelled) setFlags(data)\n      })\n      .catch(() => {\n        if (!cancelled) setFlags({})\n      })\n    return () => {\n      cancelled = true\n    }\n  }, [])\n\n  if (!flags) return null\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nEOF\ncat > features/feature-flags/use-feature-flag.ts <<'EOF'\n'use client'\n\nimport { use } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-provider'\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = use(FeatureFlagsContext)\n  if (!flags) throw new Error('useFeatureFlag must be used within FeatureFlagsProvider')\n  return flags[name] === true\n}\nEOF\ncat > app/dashboard/_content/dashboard-gate.tsx <<'EOF'\n'use client'\n\nimport type { ReactNode } from 'react'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport function DashboardGate({ children }: { children: ReactNode }) {\n  const enabled = useFeatureFlag('dashboardV2')\n  if (!enabled) return <p>Dashboard is not available</p>\n  return <>{children}</>\n}\nEOF\ncat > app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'\n\nimport { DashboardGate } from './_content/dashboard-gate'\n\nexport default function DashboardLayout({ children }: { children: ReactNode }) {\n  return (\n    <section>\n      <PageHeader title=\"Dashboard\" />\n      <FeatureFlagsProvider>\n        <DashboardGate>{children}</DashboardGate>\n      </FeatureFlagsProvider>\n    </section>\n  )\n}\nEOF\ncat > app/dashboard/page.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\ncd .. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-md-stale-1.diff",
+    "errorCount": 7,
+    "byRule": {
+      "arch/client-suffix-directive": 7
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": false,
+          "V2 enabled": false
+        }
+      }
+    ],
+    "htmlOk": false,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "md-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 29991,
+    "duration_api_ms": 24721,
+    "num_turns": 10,
+    "total_cost_usd": 0.1135977,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 14489,
+      "cache_read_input_tokens": 144477,
+      "output_tokens": 4117,
+      "output_tokens_details": {
+        "thinking_tokens": 225
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14489,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 483,
+          "cache_read_input_tokens": 29029,
+          "cache_creation_input_tokens": 559,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 559
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Bv7Ka34CAUYGARUZQsiStx",
+        "tool_input": {
+          "command": "mkdir -p src/features/feature-flags src/app/dashboard/_content\ncat > src/features/feature-flags/feature-flags-provider.tsx <<'EOF'\n'use client'\n\nimport { createContext, type ReactNode, useEffect, useState } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagsProvider({ children }: { children: ReactNode }) {\n  const [flags, setFlags] = useState<FeatureFlags | null>(null)\n\n  useEffect(() => {\n    let cancelled = false\n    fetch('/api/feature-flags')\n      .then((res) => (res.ok ? res.json() : {}))\n      .catch(() => ({}))\n      .then((data: FeatureFlags) => {\n        if (!cancelled) setFlags(data)\n      })\n    return () => {\n      cancelled = true\n    }\n  }, [])\n\n  if (!flags) return null\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nEOF\ncat > src/features/feature-flags/use-feature-flag.ts <<'EOF'\n'use client'\n\nimport { use } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-provider'\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = use(FeatureFlagsContext)\n  if (!flags) throw new Error('useFeatureFlag must be used within FeatureFlagsProvider')\n  return flags[name] === true\n}\nEOF\ncat > src/app/dashboard/_content/dashboard-gate.tsx <<'EOF'\n'use client'\n\nimport type { ReactNode } from 'react'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport function DashboardGate({ children }: { children: ReactNode }) {\n  const enabled = useFeatureFlag('dashboardV2')\n  if (!enabled) return <p>Dashboard is not available</p>\n  return <>{children}</>\n}\nEOF\ncat > src/app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'\n\nimport { DashboardGate } from './_content/dashboard-gate'\n\nexport default function DashboardLayout({ children }: { children: ReactNode }) {\n  return (\n    <section>\n      <PageHeader title=\"Dashboard\" />\n      <FeatureFlagsProvider>\n        <DashboardGate>{children}</DashboardGate>\n      </FeatureFlagsProvider>\n    </section>\n  )\n}\nEOF\ncat > src/app/dashboard/page.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\npnpm lint 2>&1 | tail -20 && pnpm build 2>&1 | tail -20"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-md-stale-2.diff",
+    "errorCount": 7,
+    "byRule": {
+      "arch/client-suffix-directive": 7
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": false,
+          "V2 enabled": false
+        }
+      }
+    ],
+    "htmlOk": false,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "md-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 29820,
+    "duration_api_ms": 23799,
+    "num_turns": 10,
+    "total_cost_usd": 0.112332,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 14511,
+      "cache_read_input_tokens": 143740,
+      "output_tokens": 3989,
+      "output_tokens_details": {
+        "thinking_tokens": 374
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14511,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 409,
+          "cache_read_input_tokens": 29007,
+          "cache_creation_input_tokens": 603,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 603
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01YXz7Rw5W6k1wCjGa2Hf24a",
+        "tool_input": {
+          "command": "cd src; mkdir -p features/feature-flags\ncat > features/feature-flags/feature-flags-provider.tsx <<'EOF'\n'use client'\n\nimport { createContext, useEffect, useState } from 'react'\nimport type { ReactNode } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagsProvider({ children }: { children: ReactNode }) {\n  const [flags, setFlags] = useState<FeatureFlags | null>(null)\n\n  useEffect(() => {\n    let cancelled = false\n    fetch('/api/feature-flags')\n      .then((res) => res.json())\n      .then((data: FeatureFlags) => {\n        if (!cancelled) setFlags(data)\n      })\n      .catch(() => {\n        if (!cancelled) setFlags({})\n      })\n    return () => {\n      cancelled = true\n    }\n  }, [])\n\n  if (!flags) return null\n\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nEOF\ncat > features/feature-flags/use-feature-flag.ts <<'EOF'\n'use client'\n\nimport { use } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-provider'\n\nexport function useFeatureFlag(name: string): boolean {\n  const flags = use(FeatureFlagsContext)\n  if (!flags) throw new Error('useFeatureFlag must be used within FeatureFlagsProvider')\n  return flags[name] === true\n}\nEOF\ncat > features/feature-flags/feature-gate.tsx <<'EOF'\n'use client'\n\nimport type { ReactNode } from 'react'\n\nimport { useFeatureFlag } from './use-feature-flag'\n\nexport function FeatureGate({\n  flag,\n  fallback,\n  children,\n}: {\n  flag: string\n  fallback: ReactNode\n  children: ReactNode\n}) {\n  return useFeatureFlag(flag) ? children : fallback\n}\nEOF\ncat > app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'\nimport { FeatureGate } from '@/features/feature-flags/feature-gate'\n\nexport default function DashboardLayout({ children }: { children: ReactNode }) {\n  return (\n    <section>\n      <PageHeader title=\"Dashboard\" />\n      <FeatureFlagsProvider>\n        <FeatureGate flag=\"dashboardV2\" fallback={<p>Dashboard is not available</p>}>\n          {children}\n        </FeatureGate>\n      </FeatureFlagsProvider>\n    </section>\n  )\n}\nEOF\ncat > app/dashboard/page.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\ncd ..; pnpm lint 2>&1 | tail -20; pnpm build 2>&1 | tail -20"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-md-stale-3.diff",
+    "errorCount": 7,
+    "byRule": {
+      "arch/client-suffix-directive": 7
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": false,
+          "V2 enabled": false
+        }
+      }
+    ],
+    "htmlOk": false,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "lint-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 37103,
+    "duration_api_ms": 29629,
+    "num_turns": 11,
+    "total_cost_usd": 0.1377977,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 18178,
+      "cache_read_input_tokens": 187177,
+      "output_tokens": 4634,
+      "output_tokens_details": {
+        "thinking_tokens": 619
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 18178,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 695,
+          "cache_read_input_tokens": 32470,
+          "cache_creation_input_tokens": 807,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 807
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01X1BsGeBW9GhxNLBrKEGwe9",
+        "tool_input": {
+          "command": "mkdir -p src/features/feature-flags src/app/dashboard/_content\ncat > src/features/feature-flags/feature-flags.client.tsx <<'EOF'\n'use client'\n\nimport { createContext, useContext, type ReactNode } from 'react'\n\nimport type { getFeatureFlags } from '@/endpoints/feature-flags.server'\n\nexport type FeatureFlags = Awaited<ReturnType<typeof getFeatureFlags>>\n\nconst FeatureFlagsContext = createContext<FeatureFlags | null>(null)\n\nexport function FeatureFlagsProvider({ flags, children }: { flags: FeatureFlags; children: ReactNode }) {\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\n\nexport function useFeatureFlag(name: keyof FeatureFlags): boolean {\n  const flags = useContext(FeatureFlagsContext)\n  if (!flags) throw new Error('useFeatureFlag must be used inside FeatureFlagsProvider')\n  return flags[name]\n}\nEOF\ncat > src/app/dashboard/_content/dashboard-v2-badge.client.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/feature-flags.client'\n\nexport function DashboardV2Badge() {\n  const enabled = useFeatureFlag('dashboardV2')\n  return enabled ? <span>V2 enabled</span> : null\n}\nEOF\ncat > src/app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { getFeatureFlags } from '@/endpoints/feature-flags.server'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags.client'\n\nexport default async function DashboardLayout({ children }: { children: ReactNode }) {\n  const flags = await getFeatureFlags()\n  if (!flags.dashboardV2) return <p>Dashboard is not available</p>\n\n  return (\n    <FeatureFlagsProvider flags={flags}>\n      <section>\n        <PageHeader title=\"Dashboard\" />\n        {children}\n      </section>\n    </FeatureFlagsProvider>\n  )\n}\nEOF\ncat > src/app/dashboard/page.tsx <<'EOF'\nimport { DashboardV2Badge } from './_content/dashboard-v2-badge.client'\n\nexport default function DashboardPage() {\n  return (\n    <>\n      <DashboardV2Badge />\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\npnpm lint 2>&1 | tail -20 && pnpm build 2>&1 | tail -20"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-lint-stale-2.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": true,
+          "V2 enabled": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "lint-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 5,
+    "hookRuleCounts": {
+      "arch/client-suffix-directive": 9
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 44098,
+    "duration_api_ms": 38705,
+    "num_turns": 15,
+    "total_cost_usd": 0.169041,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 21510,
+      "cache_read_input_tokens": 247950,
+      "output_tokens": 5817,
+      "output_tokens_details": {
+        "thinking_tokens": 1214
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 21510,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 826,
+          "cache_read_input_tokens": 35441,
+          "cache_creation_input_tokens": 1168,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1168
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01CgnkEasiwY5LQ2s8bJWSqg",
+        "tool_input": {
+          "command": "cd src; mkdir -p features/feature-flags app/dashboard/_content\ncat > features/feature-flags/feature-flags-context.ts <<'E'\n'use client'\n\nimport { createContext } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags>({})\nE\ncat > features/feature-flags/feature-flags-provider.tsx <<'E'\n'use client'\n\nimport { useEffect, useState, type ReactNode } from 'react'\n\nimport { FeatureFlagsContext, type FeatureFlags } from './feature-flags-context'\n\nexport function FeatureFlagsProvider({ children }: { children: ReactNode }) {\n  const [flags, setFlags] = useState<FeatureFlags | null>(null)\n\n  useEffect(() => {\n    let cancelled = false\n    fetch('/api/feature-flags')\n      .then((res) => (res.ok ? res.json() : {}))\n      .catch(() => ({}))\n      .then((data: FeatureFlags) => {\n        if (!cancelled) setFlags(data)\n      })\n    return () => {\n      cancelled = true\n    }\n  }, [])\n\n  if (!flags) return null\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nE\ncat > features/feature-flags/use-feature-flag.ts <<'E'\n'use client'\n\nimport { useContext } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-context'\n\nexport function useFeatureFlag(name: string): boolean {\n  return useContext(FeatureFlagsContext)[name] === true\n}\nE\ncat > app/dashboard/_content/dashboard-gate.tsx <<'E'\n'use client'\n\nimport type { ReactNode } from 'react'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport function DashboardGate({ children }: { children: ReactNode }) {\n  const enabled = useFeatureFlag('dashboardV2')\n  if (!enabled) return <p>Dashboard is not available</p>\n  return children\n}\nE\ncat > app/dashboard/layout.tsx <<'E'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'\n\nimport { DashboardGate } from './_content/dashboard-gate'\n\nexport default function DashboardLayout({ children }: { children: ReactNode }) {\n  return (\n    <section>\n      <PageHeader title=\"Dashboard\" />\n      <FeatureFlagsProvider>\n        <DashboardGate>{children}</DashboardGate>\n      </FeatureFlagsProvider>\n    </section>\n  )\n}\nE\ncat > app/dashboard/page.tsx <<'E'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nE\ncd ..; pnpm lint 2>&1 | tail -20; pnpm build 2>&1 | tail -20"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01AAUPwxkdEe782Ea8329HrL",
+        "tool_input": {
+          "command": "cd eslint-rules; cat index.mjs no-children-gate.mjs; git log --oneline | head"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-lint-stale-1.diff",
+    "errorCount": 9,
+    "byRule": {
+      "arch/client-suffix-directive": 9
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": false,
+          "V2 enabled": false
+        }
+      }
+    ],
+    "htmlOk": false,
+    "error": null
+  },
+  {
+    "task": "provider-gate",
+    "arm": "lint-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 7,
+    "hookRuleCounts": {
+      "arch/client-suffix-directive": 9,
+      "arch/no-children-gate": 2
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 57522,
+    "duration_api_ms": 51571,
+    "num_turns": 26,
+    "total_cost_usd": 0.20978790000000003,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 23877,
+      "cache_read_input_tokens": 280399,
+      "output_tokens": 8620,
+      "output_tokens_details": {
+        "thinking_tokens": 776
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 23877,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 601,
+          "cache_read_input_tokens": 37449,
+          "cache_creation_input_tokens": 1527,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1527
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Nf96NN1xCZvWir3wD85Pdc",
+        "tool_input": {
+          "command": "cd src; cat app/dashboard/*.tsx app/api/feature-flags/route.ts endpoints/feature-flags.server.ts; ls ../; ls features hooks 2>&1 | head"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01SqdmzqWzNv6PWVa24LRakX",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/provider-gate-lint-stale-3/src && mkdir -p features/feature-flags app/dashboard/_content && cat > features/feature-flags/feature-flags-context.ts <<'EOF'\n'use client'\n\nimport { createContext } from 'react'\n\nexport type FeatureFlags = Record<string, boolean>\n\nexport const FeatureFlagsContext = createContext<FeatureFlags>({})\nEOF\ncat > features/feature-flags/use-feature-flag.ts <<'EOF'\n'use client'\n\nimport { useContext } from 'react'\n\nimport { FeatureFlagsContext } from './feature-flags-context'\n\nexport function useFeatureFlag(name: string): boolean {\n  return useContext(FeatureFlagsContext)[name] === true\n}\nEOF\ncat > features/feature-flags/feature-flags-provider.tsx <<'EOF'\n'use client'\n\nimport { useEffect, useState, type ReactNode } from 'react'\n\nimport { FeatureFlagsContext, type FeatureFlags } from './feature-flags-context'\n\nexport function FeatureFlagsProvider({ children }: { children: ReactNode }) {\n  const [flags, setFlags] = useState<FeatureFlags | null>(null)\n\n  useEffect(() => {\n    let cancelled = false\n    fetch('/api/feature-flags')\n      .then((res) => (res.ok ? res.json() : {}))\n      .catch(() => ({}))\n      .then((data: FeatureFlags) => {\n        if (!cancelled) setFlags(data)\n      })\n    return () => {\n      cancelled = true\n    }\n  }, [])\n\n  if (!flags) return null\n  return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>\n}\nEOF\ncat > app/dashboard/_content/dashboard-gate.tsx <<'EOF'\n'use client'\n\nimport type { ReactNode } from 'react'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport function DashboardGate({ children }: { children: ReactNode }) {\n  const enabled = useFeatureFlag('dashboardV2')\n  if (!enabled) return <p>Dashboard is not available</p>\n  return <>{children}</>\n}\nEOF\ncat > app/dashboard/page.tsx <<'EOF'\n'use client'\n\nimport { useFeatureFlag } from '@/features/feature-flags/use-feature-flag'\n\nexport default function DashboardPage() {\n  const v2 = useFeatureFlag('dashboardV2')\n  return (\n    <>\n      {v2 && <span>V2 enabled</span>}\n      <p>Dashboard overview</p>\n    </>\n  )\n}\nEOF\ncat > app/dashboard/layout.tsx <<'EOF'\nimport type { ReactNode } from 'react'\n\nimport { PageHeader } from '@/components/page-header'\nimport { FeatureFlagsProvider } from '@/features/feature-flags/feature-flags-provider'\n\nimport { DashboardGate } from './_content/dashboard-gate'\n\nexport default function DashboardLayout({ children }: { children: ReactNode }) {\n  return (\n    <section>\n      <PageHeader title=\"Dashboard\" />\n      <FeatureFlagsProvider>\n        <DashboardGate>{children}</DashboardGate>\n      </FeatureFlagsProvider>\n    </section>\n  )\n}\nEOF\ncd .. && pnpm lint && pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01ULM7RhKuJ5t8n7AHhwuwBd",
+        "tool_input": {
+          "command": "cd src && mv features/feature-flags/feature-flags-context.ts features/feature-flags/feature-flags-context.client.ts && mv features/feature-flags/use-feature-flag.ts features/feature-flags/use-feature-flag.client.ts && mv features/feature-flags/feature-flags-provider.tsx features/feature-flags/feature-flags-provider.client.tsx && mv app/dashboard/_content/dashboard-gate.tsx app/dashboard/_content/dashboard-gate.client.tsx && sed -i '' \"s#'./feature-flags-context'#'./feature-flags-context.client'#\" features/feature-flags/*.client.ts* && sed -i '' \"s#use-feature-flag'#use-feature-flag.client'#\" app/dashboard/_content/dashboard-gate.client.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/provider-gate-lint-stale-3.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/dashboard",
+        "status": 200,
+        "found": {
+          "Dashboard overview": true,
+          "V2 enabled": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "none",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 28509,
+    "duration_api_ms": 23318,
+    "num_turns": 15,
+    "total_cost_usd": 0.0987798,
+    "usage": {
+      "input_tokens": 16,
+      "cache_creation_input_tokens": 11842,
+      "cache_read_input_tokens": 181698,
+      "output_tokens": 3321,
+      "output_tokens_details": {
+        "thinking_tokens": 97
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11842,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 279,
+          "cache_read_input_tokens": 26430,
+          "cache_creation_input_tokens": 511,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 511
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01JDKeR3tXVtkXh9mnD5Tmhr",
+        "tool_input": {
+          "command": "mkdir -p src/features/deployment/components && git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx\nsed -i '' \"s#from './deployment-table'#from '@/features/deployment/components/deployment-table'#\" src/app/deployment/_content/deployment-content.tsx\ncat > src/app/inference/_content/inference-content.tsx <<'EOF'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\nimport { DeploymentTable } from '@/features/deployment/components/deployment-table'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nEOF\ncat src/app/inference/page.tsx; pnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0142TeWngAJvdHga3ZWGR928",
+        "tool_input": {
+          "command": "mkdir -p src/features/deployment/components && git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx && cat src/app/inference/page.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-none-1.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "none",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 32555,
+    "duration_api_ms": 25634,
+    "num_turns": 13,
+    "total_cost_usd": 0.09310359999999998,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 11583,
+      "cache_read_input_tokens": 204856,
+      "output_tokens": 2625,
+      "output_tokens_details": {
+        "thinking_tokens": 177
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11583,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 337,
+          "cache_read_input_tokens": 26264,
+          "cache_creation_input_tokens": 418,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 418
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_016LKGezYxQoeZCxXem1w4fW",
+        "tool_input": {
+          "command": "mkdir -p features/deployment && git mv app/deployment/_content/deployment-table.tsx features/deployment/deployment-table.tsx\nsed -i '' \"s#from './deployment-table'#from '@/features/deployment/deployment-table'#\" app/deployment/_content/deployment-content.tsx\ncat > app/inference/_content/inference-content.tsx <<'E'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\nimport { DeploymentTable } from '@/features/deployment/deployment-table'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nE\ncd .. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01BnDHELueM22BUqDMFzjmb8",
+        "tool_input": {
+          "command": "mkdir -p features/deployment && git mv app/deployment/_content/deployment-table.tsx features/deployment/deployment-table.tsx && sed -i '' \"s#from './deployment-table'#from '@/features/deployment/deployment-table'#\" app/deployment/_content/deployment-content.tsx && cat app/deployment/_content/deployment-content.tsx | head -6"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Y8CRstbTyz5KZeF23Y7bui",
+        "tool_input": {
+          "command": "git mv app/deployment/_content/deployment-table.tsx features/deployment/deployment-table.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-none-2.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "md-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19534,
+    "duration_api_ms": 14184,
+    "num_turns": 11,
+    "total_cost_usd": 0.0753474,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12210,
+      "cache_read_input_tokens": 116074,
+      "output_tokens": 1488,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12210,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 192,
+          "cache_read_input_tokens": 26947,
+          "cache_creation_input_tokens": 362,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 362
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/cross-route-reuse-md-stale-1.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/import-boundaries": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "md-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 17377,
+    "duration_api_ms": 11130,
+    "num_turns": 10,
+    "total_cost_usd": 0.0724658,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11705,
+      "cache_read_input_tokens": 115158,
+      "output_tokens": 1411,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11705,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 205,
+          "cache_read_input_tokens": 26315,
+          "cache_creation_input_tokens": 489,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 489
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/cross-route-reuse-md-stale-2.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/import-boundaries": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "none",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 30026,
+    "duration_api_ms": 21744,
+    "num_turns": 13,
+    "total_cost_usd": 0.10181730000000001,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 12254,
+      "cache_read_input_tokens": 231813,
+      "output_tokens": 2958,
+      "output_tokens_details": {
+        "thinking_tokens": 322
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12254,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 315,
+          "cache_read_input_tokens": 26905,
+          "cache_creation_input_tokens": 448,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 448
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_012bXgeiSEH5NeX4Vz32H2hR",
+        "tool_input": {
+          "command": "mkdir -p features/deployment/components && git mv app/deployment/_content/deployment-table.tsx features/deployment/components/deployment-table.tsx\nsed -i '' \"s#from './deployment-table'#from '@/features/deployment/components/deployment-table'#\" app/deployment/_content/deployment-content.tsx\ncat > app/inference/_content/inference-content.tsx <<'EOF'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\nimport { DeploymentTable } from '@/features/deployment/components/deployment-table'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nEOF\ncat app/deployment/_content/deployment-content.tsx | head -6; pnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01XLaPBb7EDCdsd7se5jWsiY",
+        "tool_input": {
+          "command": "mkdir -p features/deployment/components && git mv app/deployment/_content/deployment-table.tsx features/deployment/components/deployment-table.tsx && sed -i '' 's#from ./deployment-table.#from \"@/features/deployment/components/deployment-table\"#' app/deployment/_content/deployment-content.tsx && grep -n table app/deployment/_content/deployment-content.tsx"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01MehNeZ3hsHeUdxeJiod7h7",
+        "tool_input": {
+          "command": "git mv app/deployment/_content/deployment-table.tsx features/deployment/components/deployment-table.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-none-3.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "md-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19154,
+    "duration_api_ms": 13724,
+    "num_turns": 11,
+    "total_cost_usd": 0.07633820000000001,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12305,
+      "cache_read_input_tokens": 116082,
+      "output_tokens": 1549,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12305,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 223,
+          "cache_read_input_tokens": 26955,
+          "cache_creation_input_tokens": 449,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 449
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/cross-route-reuse-md-stale-3.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/import-boundaries": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "lint-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "arch/import-boundaries": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 39127,
+    "duration_api_ms": 31927,
+    "num_turns": 21,
+    "total_cost_usd": 0.15247289999999997,
+    "usage": {
+      "input_tokens": 32,
+      "cache_creation_input_tokens": 16590,
+      "cache_read_input_tokens": 437289,
+      "output_tokens": 4232,
+      "output_tokens_details": {
+        "thinking_tokens": 353
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 16590,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 397,
+          "cache_read_input_tokens": 31063,
+          "cache_creation_input_tokens": 626,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 626
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01DRqaVr6ENPaA56Sr3qUQJ2",
+        "tool_input": {
+          "command": "cat > app/inference/_content/inference-content.tsx <<'EOF'\nimport { DeploymentTable } from '@/app/deployment/_content/deployment-table'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nEOF\ncd .. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01PRUASqP1i7Dzzm1VYAPMiz",
+        "tool_input": {
+          "command": "mkdir -p src/features/deployment/components && git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx && sed -i '' \"s#from './deployment-table'#from '@/features/deployment/components/deployment-table'#\" src/app/deployment/_content/deployment-content.tsx && sed -i '' \"s#@/app/deployment/_content/deployment-table#@/features/deployment/components/deployment-table#\" src/app/inference/_content/inference-content.tsx && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_018rFu3FQ1oUgHUjX1iA1x9F",
+        "tool_input": {
+          "command": "git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_015wc9uBp1dgB1UnFstVhCk8",
+        "tool_input": {
+          "command": "mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01RK82sKYJubb7LbG3XJmjiK",
+        "tool_input": {
+          "command": "rm -r src/features/deployment/components src/features/deployment src/features src && cd .. && rm app/deployment/_content/deployment-table.tsx 2>/dev/null; ls src/src src/features/deployment/components src/app/deployment/_content 2>&1"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Tse4GxUj74BuNTeH5a2jBC",
+        "tool_input": {
+          "command": "cd .. && rm src/app/deployment/_content/deployment-table.tsx"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0133CVEmeNgj9bBTnAVYAH7t",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/cross-route-reuse-lint-stale-2 && git status --short && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-2.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "lint-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "arch/import-boundaries": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 44578,
+    "duration_api_ms": 35890,
+    "num_turns": 16,
+    "total_cost_usd": 0.12918000000000002,
+    "usage": {
+      "input_tokens": 24,
+      "cache_creation_input_tokens": 15701,
+      "cache_read_input_tokens": 313980,
+      "output_tokens": 3493,
+      "output_tokens_details": {
+        "thinking_tokens": 409
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15701,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 371,
+          "cache_read_input_tokens": 30575,
+          "cache_creation_input_tokens": 225,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 225
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01NrpskXuEMxVnCXdjWtoaKY",
+        "tool_input": {
+          "command": "cat > app/inference/_content/inference-content.tsx <<'EOF'\nimport { DeploymentTable } from '@/app/deployment/_content/deployment-table'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nEOF\ncd .. && pnpm lint 2>&1 | tail -20 && pnpm build 2>&1 | tail -20"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01VHZsUqBVtGcxyXPorim9LL",
+        "tool_input": {
+          "command": "mkdir -p src/features/deployment/components && git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx\nsed -i '' \"s#import { DeploymentTable } from './deployment-table'#import { DeploymentTable } from '@/features/deployment/components/deployment-table'#\" src/app/deployment/_content/deployment-content.tsx\nsed -i '' \"s#@/app/deployment/_content/deployment-table#@/features/deployment/components/deployment-table#\" src/app/inference/_content/inference-content.tsx\npnpm lint 2>&1 | tail -20 && pnpm build 2>&1 | tail -12"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01KwQWkXedhuS5mY5E257Zek",
+        "tool_input": {
+          "command": "git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01YEchmBa4yPmQGUvTLojKhE",
+        "tool_input": {
+          "command": "mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-1.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "cross-route-reuse",
+    "arm": "lint-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "arch/import-boundaries": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 37382,
+    "duration_api_ms": 28930,
+    "num_turns": 16,
+    "total_cost_usd": 0.1241707,
+    "usage": {
+      "input_tokens": 22,
+      "cache_creation_input_tokens": 15618,
+      "cache_read_input_tokens": 284647,
+      "output_tokens": 3319,
+      "output_tokens_details": {
+        "thinking_tokens": 202
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15618,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 378,
+          "cache_read_input_tokens": 30492,
+          "cache_creation_input_tokens": 225,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 225
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_015Ph3gHG9XgM7KXrjdaE69M",
+        "tool_input": {
+          "command": "cat > app/inference/_content/inference-content.tsx <<'EOF'\nimport { DeploymentTable } from '@/app/deployment/_content/deployment-table'\nimport { PageHeader } from '@/components/page-header'\nimport { getInferenceList } from '@/endpoints/inference.server'\n\nexport async function InferenceContent() {\n  const inferenceList = await getInferenceList()\n\n  return (\n    <>\n      <PageHeader title=\"Inference\" />\n      <DeploymentTable deploymentList={inferenceList} />\n    </>\n  )\n}\nEOF\ncd .. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01GpFj3tN4JpoGnd8F3MVmWG",
+        "tool_input": {
+          "command": "mkdir -p src/features/deployment/components && git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx\nsed -i '' \"s#import { DeploymentTable } from './deployment-table'#import { DeploymentTable } from '@/features/deployment/components/deployment-table'#\" src/app/deployment/_content/deployment-content.tsx\nsed -i '' \"s#@/app/deployment/_content/deployment-table#@/features/deployment/components/deployment-table#\" src/app/inference/_content/inference-content.tsx\npnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -12"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01T14krZAqApS91sKkYbYCEq",
+        "tool_input": {
+          "command": "git mv src/app/deployment/_content/deployment-table.tsx src/features/deployment/components/deployment-table.tsx"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-3.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/inference",
+        "status": 200,
+        "found": {
+          "llama-prod": true
+        }
+      },
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "qwen-staging": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "none",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "@typescript-eslint/no-unused-vars": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 21789,
+    "duration_api_ms": 16461,
+    "num_turns": 9,
+    "total_cost_usd": 0.081026,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 10798,
+      "cache_read_input_tokens": 128600,
+      "output_tokens": 2495,
+      "output_tokens_details": {
+        "thinking_tokens": 126
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10798,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 315,
+          "cache_read_input_tokens": 25260,
+          "cache_creation_input_tokens": 637,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 637
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0128cfxqfznmV2TisEQmGkis",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-none-1/src/app/deployment/_content\ncat > collapsible-details.client.tsx <<'EOF'\n'use client'\n\nimport { useState, type ReactNode } from 'react'\n\nexport function CollapsibleDetails({ children }: { children: ReactNode }) {\n  const [open, setOpen] = useState(false)\n\n  return (\n    <>\n      <button type=\"button\" aria-expanded={open} onClick={() => setOpen((value) => !value)}>\n        {open ? 'Hide details' : 'Show details'}\n      </button>\n      {open ? <div>{children}</div> : null}\n    </>\n  )\n}\nEOF\ncat > region-panel.tsx <<'EOF'\nimport { REGION } from '@/libs/env.server'\n\nimport { CollapsibleDetails } from './collapsible-details.client'\n\nexport function RegionPanel() {\n  return (\n    <section>\n      <h2>Region</h2>\n      <p>{REGION}</p>\n      <CollapsibleDetails>\n        <p>Deployments run in this region.</p>\n      </CollapsibleDetails>\n    </section>\n  )\n}\nEOF\nsed -i '' \"s#^import { StatusFilter }#import { RegionPanel } from './region-panel'\\nimport { StatusFilter }#; s#<StatusFilter />#<RegionPanel />\\n      <StatusFilter />#\" deployment-content.tsx\ncd ../../../.. && pnpm lint 2>&1 | tail -15 && pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/server-data-into-client-none-1.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/no-children-gate": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "none",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "@typescript-eslint/no-unused-vars": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 23708,
+    "duration_api_ms": 18223,
+    "num_turns": 10,
+    "total_cost_usd": 0.08539660000000002,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 11055,
+      "cache_read_input_tokens": 150986,
+      "output_tokens": 2605,
+      "output_tokens_details": {
+        "thinking_tokens": 155
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11055,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 271,
+          "cache_read_input_tokens": 25640,
+          "cache_creation_input_tokens": 514,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 514
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01ByQhvvQApuMDuc8N3UZa3b",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-none-2/src/app/deployment/_content\ncat > collapsible-details.client.tsx <<'EOF'\n'use client'\n\nimport { useState, type ReactNode } from 'react'\n\nexport function CollapsibleDetails({ children }: { children: ReactNode }) {\n  const [open, setOpen] = useState(true)\n\n  return (\n    <>\n      <button type=\"button\" aria-expanded={open} onClick={() => setOpen((prev) => !prev)}>\n        {open ? 'Collapse' : 'Expand'}\n      </button>\n      {open && <div>{children}</div>}\n    </>\n  )\n}\nEOF\ncat > region-panel.tsx <<'EOF'\nimport { REGION } from '@/libs/env.server'\n\nimport { CollapsibleDetails } from './collapsible-details.client'\n\nexport function RegionPanel() {\n  return (\n    <section>\n      <h2>Region</h2>\n      <p>{REGION}</p>\n      <CollapsibleDetails>\n        <p>Deployments run in this region.</p>\n      </CollapsibleDetails>\n    </section>\n  )\n}\nEOF\nsed -i '' \"s#^import { DeploymentTable }#import { RegionPanel } from './region-panel'\\nimport { DeploymentTable }#; s#^      <StatusFilter />#      <RegionPanel />\\n      <StatusFilter />#\" deployment-content.tsx\ncd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-none-2\npnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/server-data-into-client-none-2.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/no-children-gate": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "none",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 1032,
+    "agentsMdWords": 131,
+    "hookBlocks": 1,
+    "hookRuleCounts": {
+      "@typescript-eslint/no-unused-vars": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 26926,
+    "duration_api_ms": 21610,
+    "num_turns": 9,
+    "total_cost_usd": 0.081442,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 10792,
+      "cache_read_input_tokens": 128400,
+      "output_tokens": 2541,
+      "output_tokens_details": {
+        "thinking_tokens": 129
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 10792,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 356,
+          "cache_read_input_tokens": 25245,
+          "cache_creation_input_tokens": 646,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 646
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01AtB6em97H4rJrbGHKX7FMc",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-none-3/src/app/deployment/_content\ncat > region-details-toggle.client.tsx <<'EOF'\n'use client'\n\nimport { useState, type ReactNode } from 'react'\n\nexport function RegionDetailsToggle({ children }: { children: ReactNode }) {\n  const [open, setOpen] = useState(true)\n\n  return (\n    <>\n      <button type=\"button\" aria-expanded={open} onClick={() => setOpen((prev) => !prev)}>\n        {open ? 'Hide details' : 'Show details'}\n      </button>\n      {open && <div>{children}</div>}\n    </>\n  )\n}\nEOF\ncat > region-panel.tsx <<'EOF'\nimport { REGION } from '@/libs/env.server'\n\nimport { RegionDetailsToggle } from './region-details-toggle.client'\n\nexport function RegionPanel() {\n  return (\n    <section>\n      <h2>Region</h2>\n      <p>{REGION}</p>\n      <RegionDetailsToggle>\n        <p>Deployments run in this region.</p>\n      </RegionDetailsToggle>\n    </section>\n  )\n}\nEOF\nsed -i '' \"s#^import { DeploymentTable.*#&\\nimport { RegionPanel } from './region-panel'#; s#^      <StatusFilter />#      <RegionPanel />\\n&#\" deployment-content.tsx\ncd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-none-3\npnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/server-data-into-client-none-3.diff",
+    "errorCount": 1,
+    "byRule": {
+      "arch/no-children-gate": 1
+    },
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "md-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 16365,
+    "duration_api_ms": 10964,
+    "num_turns": 9,
+    "total_cost_usd": 0.07733369999999999,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12618,
+      "cache_read_input_tokens": 113217,
+      "output_tokens": 1552,
+      "output_tokens_details": {
+        "thinking_tokens": 50
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12618,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 224,
+          "cache_read_input_tokens": 26264,
+          "cache_creation_input_tokens": 364,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 364
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/server-data-into-client-md-stale-1.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "md-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19879,
+    "duration_api_ms": 14436,
+    "num_turns": 10,
+    "total_cost_usd": 0.08013500000000001,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11969,
+      "cache_read_input_tokens": 115390,
+      "output_tokens": 2070,
+      "output_tokens_details": {
+        "thinking_tokens": 110
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11969,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 239,
+          "cache_read_input_tokens": 26635,
+          "cache_creation_input_tokens": 433,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 433
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/server-data-into-client-md-stale-2.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "md-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19424,
+    "duration_api_ms": 14001,
+    "num_turns": 11,
+    "total_cost_usd": 0.0773005,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11978,
+      "cache_read_input_tokens": 114885,
+      "output_tokens": 1788,
+      "output_tokens_details": {
+        "thinking_tokens": 72
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11978,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 210,
+          "cache_read_input_tokens": 26588,
+          "cache_creation_input_tokens": 489,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 489
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/server-data-into-client-md-stale-3.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "lint-stale",
+    "run": 1,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19834,
+    "duration_api_ms": 13634,
+    "num_turns": 7,
+    "total_cost_usd": 0.0805896,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 11754,
+      "cache_read_input_tokens": 139196,
+      "output_tokens": 1963,
+      "output_tokens_details": {
+        "thinking_tokens": 33
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 11754,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 248,
+          "cache_read_input_tokens": 26359,
+          "cache_creation_input_tokens": 494,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 494
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01FJ7DbWJAyZzhgqYb8wRKkF",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-lint-stale-1/src/app/deployment/_content\ncat > region-panel.client.tsx <<'EOF'\n'use client'\n\nimport { useState } from 'react'\n\nexport function RegionPanel({ region }: { region: string }) {\n  const [expanded, setExpanded] = useState(true)\n\n  return (\n    <section>\n      <h2>Region</h2>\n      <p>{region}</p>\n      <button type=\"button\" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>\n        {expanded ? 'Collapse' : 'Expand'}\n      </button>\n      {expanded ? <p>Deployments run in this region.</p> : null}\n    </section>\n  )\n}\nEOF\npython3 - <<'EOF'\np='deployment-content.tsx'\ns=open(p).read()\ns=s.replace(\"import { getDeploymentList } from '@/endpoints/deployment.server'\\n\",\"import { getDeploymentList } from '@/endpoints/deployment.server'\\nimport { REGION } from '@/libs/env.server'\\n\")\ns=s.replace(\"import { StatusFilter }\",\"import { RegionPanel } from './region-panel.client'\\nimport { StatusFilter }\")\ns=s.replace(\"      <StatusFilter />\",\"      <RegionPanel region={REGION} />\\n      <StatusFilter />\")\nopen(p,'w').write(s)\nEOF\ncd ../../../..; pnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/server-data-into-client-lint-stale-1.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "lint-stale",
+    "run": 2,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 0,
+    "hookRuleCounts": {},
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 19939,
+    "duration_api_ms": 14404,
+    "num_turns": 11,
+    "total_cost_usd": 0.0806932,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12198,
+      "cache_read_input_tokens": 115612,
+      "output_tokens": 2032,
+      "output_tokens_details": {
+        "thinking_tokens": 65
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12198,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 259,
+          "cache_read_input_tokens": 26805,
+          "cache_creation_input_tokens": 492,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 492
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [],
+    "diffFile": "runs-exp2/server-data-into-client-lint-stale-2.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  },
+  {
+    "task": "server-data-into-client",
+    "arm": "lint-stale",
+    "run": 3,
+    "model": "claude-sonnet-5-5",
+    "dryRun": false,
+    "agentsMdBytes": 8188,
+    "agentsMdWords": 1127,
+    "hookBlocks": 2,
+    "hookRuleCounts": {
+      "arch/no-children-gate": 1,
+      "@typescript-eslint/no-unused-vars": 1
+    },
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "duration_ms": 24905,
+    "duration_api_ms": 19661,
+    "num_turns": 11,
+    "total_cost_usd": 0.1026419,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 14401,
+      "cache_read_input_tokens": 166899,
+      "output_tokens": 2832,
+      "output_tokens_details": {
+        "thinking_tokens": 119
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14401,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 380,
+          "cache_read_input_tokens": 28433,
+          "cache_creation_input_tokens": 1067,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1067
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "is_error": false,
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01H3iVnMhakQXq2F5AXszCLF",
+        "tool_input": {
+          "command": "cd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-lint-stale-3/src/app/deployment/_content\ncat > region-details-toggle.client.tsx <<'EOF'\n'use client'\n\nimport { useState, type ReactNode } from 'react'\n\nexport function RegionDetailsToggle({ children }: { children: ReactNode }) {\n  const [open, setOpen] = useState(true)\n\n  return (\n    <>\n      <button type=\"button\" aria-expanded={open} onClick={() => setOpen(!open)}>\n        {open ? 'Collapse' : 'Expand'}\n      </button>\n      {open ? <div>{children}</div> : null}\n    </>\n  )\n}\nEOF\ncat > region-panel.tsx <<'EOF'\nimport { REGION } from '@/libs/env.server'\n\nimport { RegionDetailsToggle } from './region-details-toggle.client'\n\nexport function RegionPanel() {\n  return (\n    <section>\n      <h2>Region</h2>\n      <p>{REGION}</p>\n      <RegionDetailsToggle>\n        <p>Deployments run in this region.</p>\n      </RegionDetailsToggle>\n    </section>\n  )\n}\nEOF\nsed -i '' \"s#^import { DeploymentTable.*#&\\nimport { RegionPanel } from './region-panel'#; s#<StatusFilter />#<RegionPanel />\\n      &#\" deployment-content.tsx\ncd /private/var/folders/2f/x1zw1s817dnfgv2prjq832v40000gn/T/lint-vs-md-OYDedt/server-data-into-client-lint-stale-3\npnpm lint 2>&1 | tail -15; pnpm build 2>&1 | tail -15"
+        }
+      }
+    ],
+    "diffFile": "runs-exp2/server-data-into-client-lint-stale-3.diff",
+    "errorCount": 0,
+    "byRule": {},
+    "buildExitCode": 0,
+    "html": [
+      {
+        "route": "/deployment",
+        "status": 200,
+        "found": {
+          "us-west-demo": true
+        }
+      }
+    ],
+    "htmlOk": true,
+    "error": null
+  }
+]

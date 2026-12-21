@@ -1,0 +1,20 @@
+import clientSuffixDirective from './client-suffix-directive.mjs'
+import fileNaming from './file-naming.mjs'
+import importBoundaries from './import-boundaries.mjs'
+import noChildrenGate from './no-children-gate.mjs'
+import noDefaultExport from './no-default-export.mjs'
+import serverOnlyMarker from './server-only-marker.mjs'
+
+export const plugin = {
+  meta: { name: 'arch' },
+  rules: {
+    'client-suffix-directive': clientSuffixDirective,
+    'server-only-marker': serverOnlyMarker,
+    'import-boundaries': importBoundaries,
+    'no-children-gate': noChildrenGate,
+    'file-naming': fileNaming,
+    'no-default-export': noDefaultExport,
+  },
+}
+
+export const archRules = Object.fromEntries(Object.keys(plugin.rules).map((name) => [`arch/${name}`, 'error']))

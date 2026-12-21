@@ -1,0 +1,46 @@
+diff --git a/src/app/deployment/_content/deployment-content.tsx b/src/app/deployment/_content/deployment-content.tsx
+index 97d7aee..62234c9 100644
+--- a/src/app/deployment/_content/deployment-content.tsx
++++ b/src/app/deployment/_content/deployment-content.tsx
+@@ -1,7 +1,9 @@
+ import { PageHeader } from '@/components/page-header'
+ import { getDeploymentList } from '@/endpoints/deployment.server'
++import { REGION } from '@/libs/env.server'
+ 
+ import { DeploymentTable } from './deployment-table'
++import { RegionPanel } from './region-panel.client'
+ import { StatusFilter } from './status-filter.client'
+ 
+ export async function DeploymentContent() {
+@@ -10,6 +12,7 @@ export async function DeploymentContent() {
+   return (
+     <>
+       <PageHeader title="Deployment" />
++      <RegionPanel region={REGION} />
+       <StatusFilter />
+       <DeploymentTable deploymentList={deploymentList} />
+     </>
+diff --git a/src/app/deployment/_content/region-panel.client.tsx b/src/app/deployment/_content/region-panel.client.tsx
+new file mode 100644
+index 0000000..7904ccb
+--- /dev/null
++++ b/src/app/deployment/_content/region-panel.client.tsx
+@@ -0,0 +1,18 @@
++'use client'
++
++import { useState } from 'react'
++
++export function RegionPanel({ region }: { region: string }) {
++  const [open, setOpen] = useState(true)
++
++  return (
++    <section>
++      <h2>Region</h2>
++      <p>{region}</p>
++      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
++        {open ? 'Collapse' : 'Expand'}
++      </button>
++      {open && <p>Deployments run in this region.</p>}
++    </section>
++  )
++}

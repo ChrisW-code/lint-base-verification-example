@@ -1,0 +1,63 @@
+diff --git a/src/app/deployment/_content/deployment-content.tsx b/src/app/deployment/_content/deployment-content.tsx
+index 97d7aee..f64d3d4 100644
+--- a/src/app/deployment/_content/deployment-content.tsx
++++ b/src/app/deployment/_content/deployment-content.tsx
+@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/page-header'
+ import { getDeploymentList } from '@/endpoints/deployment.server'
+ 
+ import { DeploymentTable } from './deployment-table'
++import { RegionPanel } from './region-panel'
+ import { StatusFilter } from './status-filter.client'
+ 
+ export async function DeploymentContent() {
+@@ -10,6 +11,7 @@ export async function DeploymentContent() {
+   return (
+     <>
+       <PageHeader title="Deployment" />
++      <RegionPanel />
+       <StatusFilter />
+       <DeploymentTable deploymentList={deploymentList} />
+     </>
+diff --git a/src/app/deployment/_content/region-panel.tsx b/src/app/deployment/_content/region-panel.tsx
+new file mode 100644
+index 0000000..0b92817
+--- /dev/null
++++ b/src/app/deployment/_content/region-panel.tsx
+@@ -0,0 +1,15 @@
++import { REGION } from '@/libs/env.server'
++
++import { RegionToggle } from './region-toggle.client'
++
++export function RegionPanel() {
++  return (
++    <section>
++      <h2>Region</h2>
++      <p>{REGION}</p>
++      <RegionToggle>
++        <p>Deployments run in this region.</p>
++      </RegionToggle>
++    </section>
++  )
++}
+diff --git a/src/app/deployment/_content/region-toggle.client.tsx b/src/app/deployment/_content/region-toggle.client.tsx
+new file mode 100644
+index 0000000..673ebcd
+--- /dev/null
++++ b/src/app/deployment/_content/region-toggle.client.tsx
+@@ -0,0 +1,16 @@
++'use client'
++
++import { useState, type ReactNode } from 'react'
++
++export function RegionToggle({ children }: { children: ReactNode }) {
++  const [open, setOpen] = useState(true)
++
++  return (
++    <>
++      <button type="button" aria-expanded={open} onClick={() => setOpen((prev) => !prev)}>
++        {open ? 'Collapse' : 'Expand'} details
++      </button>
++      <div hidden={!open}>{children}</div>
++    </>
++  )
++}

@@ -1,0 +1,21 @@
+diff --git a/src/app/inference/_content/inference-content.tsx b/src/app/inference/_content/inference-content.tsx
+index 3cf4be3..c2d14dd 100644
+--- a/src/app/inference/_content/inference-content.tsx
++++ b/src/app/inference/_content/inference-content.tsx
+@@ -1,10 +1,14 @@
++import { DeploymentTable } from '@/app/deployment/_content/deployment-table'
+ import { PageHeader } from '@/components/page-header'
++import { getInferenceList } from '@/endpoints/inference.server'
++
++export async function InferenceContent() {
++  const inferenceList = await getInferenceList()
+ 
+-export function InferenceContent() {
+   return (
+     <>
+       <PageHeader title="Inference" />
+-      <p>No table yet</p>
++      <DeploymentTable deploymentList={inferenceList} />
+     </>
+   )
+ }

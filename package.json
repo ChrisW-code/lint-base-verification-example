@@ -1,0 +1,15 @@
+{
+  "name": "lint-base-verification-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test eslint-rules/*.test.mjs",
+    "lint:fixtures": "node scripts/oracle-lint.mjs fixtures/violations",
+    "bench": "node scripts/bench-lint.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
