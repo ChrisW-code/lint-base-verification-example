@@ -16,7 +16,7 @@
 
 只靠 markdown 約束 agent 有四個問題，以下對應 Syntax #1064（來賓 Lauren Tan，[節目頁](https://syntax.fm/show/1064/stop-writing-markdown-for-your-ai)、[影片](https://www.youtube.com/watch?v=oUxt3qG3QvE)）的論點：
 
-- **無法驗證**：有型別與 lint 時，"the agent can literally just run a command and know if they did it right"（5:32）。文字規則沒有這個指令。她也指出許多流行做法只是往問題上丟更多 token（5:48），結論是 "when in doubt, reach for determinism"（6:22）。
+- **無法驗證**：主持人 CJ 歸納來賓的論點時說，有型別與 lint 時，"the agent can literally just run a command and know if they did it right"（5:32）。文字規則沒有這個指令。Lauren Tan 則指出許多流行做法只是往問題上丟更多 token（5:48），結論是 "when in doubt, reach for determinism"（6:22）。
 - **過期而不自知**：註解與 markdown "are actually particularly insidious because they affect future agent conversations without you realizing it"（9:00）；為三代前的模型寫的規則會讓現在的模型困惑（9:48）。實驗二的 `md-stale` 就是在量這件事。
 - **每次都要付 context**：規則文件每個 session 都載入，不論當次任務用不用得到。
 - **每遇到一種失敗就補一段文字會越寫越長**：她的做法是每看到一種 agent 失敗模式，就加一條 lint rule 或重構容易誤用的 API（1:13），並表示在 token 預算有限時同樣成立（25:41-26:47）。
