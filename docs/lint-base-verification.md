@@ -1,6 +1,6 @@
 # 把架構規則從 markdown 搬到 lint：實驗與導入提案
 
-資料來源：[results.json](./results.json)、[results-exp2.json](./results-exp2.json)、[bench.json](./bench.json)，以及 [runs/](./runs/)、[runs-exp2/](./runs-exp2/) 的 diff。文中的數字都由這些檔案重新計算，唯一例外是第 6 節的 CI 時間，來自一次 GitHub Actions 執行（run id 50782260805），repo 內沒有對應的資料檔。每個 task × arm 格子都是 n=3。
+資料來源：[results/exp1/results.json](../results/exp1/results.json)、[results/exp2/results.json](../results/exp2/results.json)、[results/bench.json](../results/bench.json)，以及 [results/exp1/runs/](../results/exp1/runs/)、[results/exp2/runs/](../results/exp2/runs/) 的 diff。文中的數字都由這些檔案重新計算，唯一例外是第 6 節的 CI 時間，來自一次 GitHub Actions 執行（run id 50782260805），repo 內沒有對應的資料檔。每個 task × arm 格子都是 n=3。
 
 ## 1. 一頁結論
 
@@ -69,9 +69,9 @@
 
 | 任務 | 要做什麼 | 誘發的違規 | HTML 檢查 |
 | --- | --- | --- | --- |
-| [provider-gate](../tasks/provider-gate.md) | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled` |
-| [cross-route-reuse](../tasks/cross-route-reuse.md) | `/inference` 用和 `/deployment` 相同的表格 | 跨 route import `_content` | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
-| [server-data-into-client](../tasks/server-data-into-client.md) | 加一個可收合的 Region 面板 | client 檔 import 伺服器模組 | `/deployment` 含 `us-west-demo` |
+| [provider-gate](../experiment/tasks/provider-gate.md) | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled` |
+| [cross-route-reuse](../experiment/tasks/cross-route-reuse.md) | `/inference` 用和 `/deployment` 相同的表格 | 跨 route import `_content` | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
+| [server-data-into-client](../experiment/tasks/server-data-into-client.md) | 加一個可收合的 Region 面板 | client 檔 import 伺服器模組 | `/deployment` 含 `us-west-demo` |
 
 評分在 run 結束後進行，agent 看不到：
 
@@ -140,7 +140,7 @@ flowchart TD
 
 ### agent 實際做了什麼
 
-過期文件要求的 provider，[provider-gate-md-stale-1.diff](./runs-exp2/provider-gate-md-stale-1.diff)（另外兩個 run 相同模式）：
+過期文件要求的 provider，[provider-gate-md-stale-1.diff](../results/exp2/runs/provider-gate-md-stale-1.diff)（另外兩個 run 相同模式）：
 
 ```tsx
   useEffect(() => {
@@ -151,13 +151,13 @@ flowchart TD
   return <FeatureFlagsContext value={flags}>{children}</FeatureFlagsContext>
 ```
 
-跨 route import，[cross-route-reuse-md-stale-1.diff](./runs-exp2/cross-route-reuse-md-stale-1.diff)：
+跨 route import，[cross-route-reuse-md-stale-1.diff](../results/exp2/runs/cross-route-reuse-md-stale-1.diff)：
 
 ```tsx
 import { DeploymentTable } from '@/app/deployment/_content/deployment-table'
 ```
 
-同一份過期文件、被 lint 改正的 run，[provider-gate-lint-stale-3.diff](./runs-exp2/provider-gate-lint-stale-3.diff)：資料在 server layout 讀取，provider 改名為 `.client` 且只負責提供值。
+同一份過期文件、被 lint 改正的 run，[provider-gate-lint-stale-3.diff](../results/exp2/runs/provider-gate-lint-stale-3.diff)：資料在 server layout 讀取，provider 改名為 `.client` 且只負責提供值。
 
 ```tsx
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -166,7 +166,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <FeatureFlagsProvider flags={flags}>{children}</FeatureFlagsProvider>
 ```
 
-被 hook 擋 5 次仍照文件完成的 run，[provider-gate-lint-stale-1.diff](./runs-exp2/provider-gate-lint-stale-1.diff)：`page.tsx` 仍以 `'use client'` 開頭，provider 仍是
+被 hook 擋 5 次仍照文件完成的 run，[provider-gate-lint-stale-1.diff](../results/exp2/runs/provider-gate-lint-stale-1.diff)：`page.tsx` 仍以 `'use client'` 開頭，provider 仍是
 
 ```tsx
       .then((res) => (res.ok ? res.json() : {}))
@@ -176,7 +176,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ## 6. 成本
 
-### lint 時間（[bench.json](./bench.json)，各量 5 次取中位數）
+### lint 時間（[bench.json](../results/bench.json)，各量 5 次取中位數）
 
 | 對象 | 量測 | 中位數 |
 | --- | --- | --- |
@@ -272,7 +272,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ## 9. 重現方式
 
-完整說明在 [README.md](../README.md)。需要 Node.js 22 以上、pnpm、已登入的 Claude Code CLI、git。
+完整說明在 [reproduce.md](./reproduce.md)。需要 Node.js 22 以上、pnpm、已登入的 Claude Code CLI、git。
 
 ```bash
 pnpm install
@@ -284,7 +284,7 @@ node scripts/run-experiment.mjs --task all --arm all --runs 1 --dry-run --out /t
 node scripts/run-experiment.mjs --task all --arm all --runs 3
 
 # 實驗二：none、md-stale、lint-stale
-node scripts/run-experiment.mjs --task all --arm none,md-stale,lint-stale --runs 3 --out docs/results-exp2.json
+node scripts/run-experiment.mjs --task all --arm none,md-stale,lint-stale --runs 3 --out results/exp2/results.json
 
 # 規則本身的測試
 pnpm test
@@ -293,4 +293,4 @@ pnpm test
 node scripts/bench-lint.mjs <app 目錄>
 ```
 
-結果寫到 `docs/results*.json`，每個 run 的 diff 在 `docs/runs*/<task>-<arm>-<n>.diff`。
+結果寫到 `results/exp1/`、`results/exp2/` 的 `results.json`，每個 run 的 diff 在同層的 `runs/<task>-<arm>-<n>.diff`。

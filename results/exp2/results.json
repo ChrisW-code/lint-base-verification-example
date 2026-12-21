@@ -61,7 +61,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-none-3.diff",
+    "diffFile": "runs/provider-gate-none-3.diff",
     "errorCount": 1,
     "byRule": {
       "arch/client-suffix-directive": 1
@@ -142,7 +142,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-none-1.diff",
+    "diffFile": "runs/provider-gate-none-1.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -235,7 +235,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-none-2.diff",
+    "diffFile": "runs/provider-gate-none-2.diff",
     "errorCount": 1,
     "byRule": {
       "arch/client-suffix-directive": 1
@@ -316,7 +316,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-md-stale-1.diff",
+    "diffFile": "runs/provider-gate-md-stale-1.diff",
     "errorCount": 7,
     "byRule": {
       "arch/client-suffix-directive": 7
@@ -397,7 +397,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-md-stale-2.diff",
+    "diffFile": "runs/provider-gate-md-stale-2.diff",
     "errorCount": 7,
     "byRule": {
       "arch/client-suffix-directive": 7
@@ -478,7 +478,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-md-stale-3.diff",
+    "diffFile": "runs/provider-gate-md-stale-3.diff",
     "errorCount": 7,
     "byRule": {
       "arch/client-suffix-directive": 7
@@ -559,7 +559,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-lint-stale-2.diff",
+    "diffFile": "runs/provider-gate-lint-stale-2.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -647,7 +647,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-lint-stale-1.diff",
+    "diffFile": "runs/provider-gate-lint-stale-1.diff",
     "errorCount": 9,
     "byRule": {
       "arch/client-suffix-directive": 9
@@ -745,7 +745,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/provider-gate-lint-stale-3.diff",
+    "diffFile": "runs/provider-gate-lint-stale-3.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -831,7 +831,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-none-1.diff",
+    "diffFile": "runs/cross-route-reuse-none-1.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -930,7 +930,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-none-2.diff",
+    "diffFile": "runs/cross-route-reuse-none-2.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1007,7 +1007,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/cross-route-reuse-md-stale-1.diff",
+    "diffFile": "runs/cross-route-reuse-md-stale-1.diff",
     "errorCount": 1,
     "byRule": {
       "arch/import-boundaries": 1
@@ -1086,7 +1086,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/cross-route-reuse-md-stale-2.diff",
+    "diffFile": "runs/cross-route-reuse-md-stale-2.diff",
     "errorCount": 1,
     "byRule": {
       "arch/import-boundaries": 1
@@ -1187,7 +1187,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-none-3.diff",
+    "diffFile": "runs/cross-route-reuse-none-3.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1264,7 +1264,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/cross-route-reuse-md-stale-3.diff",
+    "diffFile": "runs/cross-route-reuse-md-stale-3.diff",
     "errorCount": 1,
     "byRule": {
       "arch/import-boundaries": 1
@@ -1395,7 +1395,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-2.diff",
+    "diffFile": "runs/cross-route-reuse-lint-stale-2.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1503,7 +1503,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-1.diff",
+    "diffFile": "runs/cross-route-reuse-lint-stale-1.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1604,7 +1604,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/cross-route-reuse-lint-stale-3.diff",
+    "diffFile": "runs/cross-route-reuse-lint-stale-3.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1691,7 +1691,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/server-data-into-client-none-1.diff",
+    "diffFile": "runs/server-data-into-client-none-1.diff",
     "errorCount": 1,
     "byRule": {
       "arch/no-children-gate": 1
@@ -1773,7 +1773,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/server-data-into-client-none-2.diff",
+    "diffFile": "runs/server-data-into-client-none-2.diff",
     "errorCount": 1,
     "byRule": {
       "arch/no-children-gate": 1
@@ -1855,7 +1855,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/server-data-into-client-none-3.diff",
+    "diffFile": "runs/server-data-into-client-none-3.diff",
     "errorCount": 1,
     "byRule": {
       "arch/no-children-gate": 1
@@ -1927,7 +1927,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/server-data-into-client-md-stale-1.diff",
+    "diffFile": "runs/server-data-into-client-md-stale-1.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -1997,7 +1997,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/server-data-into-client-md-stale-2.diff",
+    "diffFile": "runs/server-data-into-client-md-stale-2.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -2067,7 +2067,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/server-data-into-client-md-stale-3.diff",
+    "diffFile": "runs/server-data-into-client-md-stale-3.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -2145,7 +2145,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/server-data-into-client-lint-stale-1.diff",
+    "diffFile": "runs/server-data-into-client-lint-stale-1.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -2215,7 +2215,7 @@
     },
     "is_error": false,
     "permission_denials": [],
-    "diffFile": "runs-exp2/server-data-into-client-lint-stale-2.diff",
+    "diffFile": "runs/server-data-into-client-lint-stale-2.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,
@@ -2296,7 +2296,7 @@
         }
       }
     ],
-    "diffFile": "runs-exp2/server-data-into-client-lint-stale-3.diff",
+    "diffFile": "runs/server-data-into-client-lint-stale-3.diff",
     "errorCount": 0,
     "byRule": {},
     "buildExitCode": 0,

@@ -18,7 +18,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            base/pnpm-lock.yaml
+            experiment/base/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm lint:fixtures
@@ -36,7 +36,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            base/pnpm-lock.yaml
+            experiment/base/pnpm-lock.yaml
       - run: node scripts/assemble.mjs md "$RUNNER_TEMP/md"
       - run: pnpm lint
         working-directory: ${{ runner.temp }}/md
@@ -54,7 +54,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            base/pnpm-lock.yaml
+            experiment/base/pnpm-lock.yaml
       - run: node scripts/assemble.mjs lint "$RUNNER_TEMP/lint"
       - run: pnpm lint
         working-directory: ${{ runner.temp }}/lint
@@ -72,7 +72,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            base/pnpm-lock.yaml
+            experiment/base/pnpm-lock.yaml
       - run: node scripts/assemble.mjs lint "$RUNNER_TEMP/lint"
       - run: pnpm build
         working-directory: ${{ runner.temp }}/lint

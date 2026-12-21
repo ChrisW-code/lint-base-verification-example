@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_ARMS = ['md', 'lint']
-const ARMS = readdirSync(join(REPO, 'arms'), { withFileTypes: true })
+const ARMS = readdirSync(join(REPO, 'experiment', 'arms'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
 const TASKS = {
@@ -44,12 +44,12 @@ const HELP = `Usage: node scripts/run-experiment.mjs [options]
 
 Options:
   --task <name|all>      ${Object.keys(TASKS).join(' | ')} | all (default: all)
-  --arm <names|all>      comma-separated arm names under arms/; all = md,lint (default: all)
+  --arm <names|all>      comma-separated arm names under experiment/arms/; all = md,lint (default: all)
   --runs <n>             repetitions per task x arm (default: 3)
   --model <id>           model for headless Claude Code (default: claude-sonnet-5-5)
   --concurrency <n>      runs in parallel (default: 3)
   --out <path>           results JSON; diffs go next to it, in runs/ for results.json and
-                         runs-<suffix>/ for results-<suffix>.json (default: docs/results.json)
+                         runs-<suffix>/ for results-<suffix>.json (default: results/exp1/results.json)
   --workroot <dir>       parent of the per-run work dirs (default: a fresh dir under the OS temp dir)
   --dry-run              skip the claude invocation and score the untouched assembled app
   --help                 show this help`
@@ -61,7 +61,7 @@ const { values: options } = parseArgs({
     runs: { type: 'string', default: '3' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
     concurrency: { type: 'string', default: '3' },
-    out: { type: 'string', default: join(REPO, 'docs', 'results.json') },
+    out: { type: 'string', default: join(REPO, 'results', 'exp1', 'results.json') },
     workroot: { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
@@ -296,7 +296,7 @@ const runOne = async ({ task, arm, n }) => {
   }
 
   await step('agents-md', async () => {
-    const agentsMd = readFileSync(join(REPO, 'arms', arm, 'AGENTS.md'), 'utf8')
+    const agentsMd = readFileSync(join(REPO, 'experiment', 'arms', arm, 'AGENTS.md'), 'utf8')
     record.agentsMdBytes = Buffer.byteLength(agentsMd)
     record.agentsMdWords = agentsMd.split(/\s+/).filter(Boolean).length
   })
@@ -305,7 +305,7 @@ const runOne = async ({ task, arm, n }) => {
   if (assembled) {
     if (!options['dry-run']) {
       await step('claude', async () => {
-        const prompt = readFileSync(join(REPO, 'tasks', `${task}.md`), 'utf8')
+        const prompt = readFileSync(join(REPO, 'experiment', 'tasks', `${task}.md`), 'utf8')
         await runClaude(workDir, prompt, record)
       })
     }

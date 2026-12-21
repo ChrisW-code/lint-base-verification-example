@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test eslint-rules/*.test.mjs",
-    "lint:fixtures": "node scripts/oracle-lint.mjs fixtures/violations",
+    "lint:fixtures": "node scripts/oracle-lint.mjs eslint-rules/fixtures/violations",
     "bench": "node scripts/bench-lint.mjs"
   },
   "devDependencies": {

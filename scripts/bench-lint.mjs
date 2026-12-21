@@ -38,7 +38,7 @@ function lint(cwd, overrideConfig, patternList, stats = false) {
 }
 
 const {
-  values: { out: outPath = path.join(repoRoot, 'docs/bench.json'), single: singleFile },
+  values: { out: outPath = path.join(repoRoot, 'results/bench.json'), single: singleFile },
   positionals: [realDirArg],
 } = parseArgs({ options: { out: { type: 'string' }, single: { type: 'string' } }, allowPositionals: true })
 const realDir = realDirArg && path.resolve(realDirArg)
