@@ -75,17 +75,17 @@ function exec(command, args, options) {
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} exited ${result.status}\n${result.stdout}${result.stderr}`)
 }
 
-function assemble(scratchDir, arm) {
-  const armDir = path.join(scratchDir, arm)
-  exec(process.execPath, [path.join(repoRoot, 'scripts/assemble.mjs'), arm, armDir])
-  return armDir
+function assemble(scratchDir, group) {
+  const groupDir = path.join(scratchDir, group)
+  exec(process.execPath, [path.join(repoRoot, 'scripts/assemble.mjs'), group, groupDir])
+  return groupDir
 }
 
-function runHook(armDir) {
-  exec(process.execPath, [path.join(armDir, HOOK_PATH)], {
-    cwd: armDir,
-    env: { ...process.env, CLAUDE_PROJECT_DIR: armDir },
-    input: JSON.stringify({ cwd: armDir, tool_input: { file_path: path.join(armDir, TOY_CLEAN_FILE) } }),
+function runHook(groupDir) {
+  exec(process.execPath, [path.join(groupDir, HOOK_PATH)], {
+    cwd: groupDir,
+    env: { ...process.env, CLAUDE_PROJECT_DIR: groupDir },
+    input: JSON.stringify({ cwd: groupDir, tool_input: { file_path: path.join(groupDir, TOY_CLEAN_FILE) } }),
   })
 }
 

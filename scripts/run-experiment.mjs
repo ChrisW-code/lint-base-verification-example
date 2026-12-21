@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
@@ -8,11 +8,10 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { DEFAULT_GROUPS, GROUP_DIRS } from './groups.mjs'
+
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const DEFAULT_ARMS = ['md', 'lint']
-const ARMS = readdirSync(join(REPO, 'experiment', 'arms'), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
+const GROUPS = Object.keys(GROUP_DIRS)
 const TASKS = {
   'provider-gate': [{ route: '/dashboard', expect: ['Dashboard overview', 'V2 enabled'] }],
   'cross-route-reuse': [
@@ -44,8 +43,8 @@ const HELP = `Usage: node scripts/run-experiment.mjs [options]
 
 Options:
   --task <name|all>      ${Object.keys(TASKS).join(' | ')} | all (default: all)
-  --arm <names|all>      comma-separated arm names under experiment/arms/; all = md,lint (default: all)
-  --runs <n>             repetitions per task x arm (default: 3)
+  --group <names|all>      md, lint, none, md-stale, lint-stale, comma-separated; all = md,lint (default: all)
+  --runs <n>             repetitions per task x group (default: 3)
   --model <id>           model for headless Claude Code (default: claude-sonnet-5-5)
   --concurrency <n>      runs in parallel (default: 3)
   --out <path>           results JSON; diffs go next to it, in runs/ for results.json and
@@ -57,7 +56,7 @@ Options:
 const { values: options } = parseArgs({
   options: {
     task: { type: 'string', default: 'all' },
-    arm: { type: 'string', default: 'all' },
+    group: { type: 'string', default: 'all' },
     runs: { type: 'string', default: '3' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
     concurrency: { type: 'string', default: '3' },
@@ -79,11 +78,11 @@ const fail = (message) => {
 }
 
 const taskNames = options.task === 'all' ? Object.keys(TASKS) : [options.task]
-const armNames = options.arm === 'all' ? DEFAULT_ARMS : options.arm.split(',')
+const groupNames = options.group === 'all' ? DEFAULT_GROUPS : options.group.split(',')
 const runs = Number(options.runs)
 const concurrency = Number(options.concurrency)
 if (taskNames.some((task) => !TASKS[task])) fail(`Unknown task: ${options.task}`)
-if (armNames.some((arm) => !ARMS.includes(arm))) fail(`Unknown arm: ${options.arm}`)
+if (groupNames.some((group) => !GROUPS.includes(group))) fail(`Unknown group: ${options.group}`)
 if (!Number.isInteger(runs) || runs < 1) fail('--runs must be a positive integer')
 if (!Number.isInteger(concurrency) || concurrency < 1) fail('--concurrency must be a positive integer')
 
@@ -280,10 +279,10 @@ const checkHtml = async (workDir, checks) => {
   }
 }
 
-const runOne = async ({ task, arm, n }) => {
-  const id = `${task}-${arm}-${n}`
+const runOne = async ({ task, group, n }) => {
+  const id = `${task}-${group}-${n}`
   const workDir = join(workroot, id)
-  const record = { task, arm, run: n, model: options.model, dryRun: options['dry-run'] }
+  const record = { task, group, run: n, model: options.model, dryRun: options['dry-run'] }
   const errors = []
   const step = async (name, action) => {
     try {
@@ -296,12 +295,12 @@ const runOne = async ({ task, arm, n }) => {
   }
 
   await step('agents-md', async () => {
-    const agentsMd = readFileSync(join(REPO, 'experiment', 'arms', arm, 'AGENTS.md'), 'utf8')
+    const agentsMd = readFileSync(join(GROUP_DIRS[group], 'AGENTS.md'), 'utf8')
     record.agentsMdBytes = Buffer.byteLength(agentsMd)
     record.agentsMdWords = agentsMd.split(/\s+/).filter(Boolean).length
   })
 
-  const assembled = await step('assemble', () => runOrThrow('node', ['scripts/assemble.mjs', arm, workDir]))
+  const assembled = await step('assemble', () => runOrThrow('node', ['scripts/assemble.mjs', group, workDir]))
   if (assembled) {
     if (!options['dry-run']) {
       await step('claude', async () => {
@@ -344,7 +343,7 @@ const appendRecord = (record) => {
 }
 
 const jobs = taskNames.flatMap((task) =>
-  armNames.flatMap((arm) => Array.from({ length: runs }, (_, index) => ({ task, arm, n: index + 1 }))),
+  groupNames.flatMap((group) => Array.from({ length: runs }, (_, index) => ({ task, group, n: index + 1 }))),
 )
 
 console.log(`${jobs.length} run(s), concurrency ${concurrency}, model ${options.model}${options['dry-run'] ? ', dry run' : ''}`)
@@ -356,7 +355,7 @@ await Promise.all(
       appendRecord(record)
       console.log(
         [
-          `${record.task}-${record.arm}-${record.run ?? job.n}`,
+          `${record.task}-${record.group}-${record.run ?? job.n}`,
           `oracle=${record.errorCount ?? '-'}`,
           `build=${record.buildExitCode ?? '-'}`,
           `html=${record.htmlOk ?? '-'}`,

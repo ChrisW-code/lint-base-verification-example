@@ -1,14 +1,14 @@
 # 把架構規則從 markdown 搬到 lint：實驗與導入提案
 
-資料來源：[results/exp1/results.json](../results/exp1/results.json)、[results/exp2/results.json](../results/exp2/results.json)、[results/bench.json](../results/bench.json)，以及 [results/exp1/runs/](../results/exp1/runs/)、[results/exp2/runs/](../results/exp2/runs/) 的 diff。文中的數字都由這些檔案重新計算，唯一例外是第 6 節的 CI 時間，來自一次 GitHub Actions 執行（run id 50782260805），repo 內沒有對應的資料檔。每個 task × arm 格子都是 n=3。
+資料來源：[results/exp1/results.json](../results/exp1/results.json)、[results/exp2/results.json](../results/exp2/results.json)、[results/bench.json](../results/bench.json)，以及 [results/exp1/runs/](../results/exp1/runs/)、[results/exp2/runs/](../results/exp2/runs/) 的 diff。文中的數字都由這些檔案重新計算，唯一例外是第 6 節的 CI 時間，來自一次 GitHub Actions 執行（run id 50782260805），repo 內沒有對應的資料檔。每個 task × 組別格子都是 n=3。
 
 ## 1. 一頁結論
 
-- 文件完整且是最新版時，markdown 與 lint 一樣好：`md` 與 `lint` 兩個 arm 的 oracle、build、HTML 都是 9/9 通過（每格 n=3）。這組資料看不出 lint 在正確性上勝過 markdown。
+- 文件完整且是最新版時，markdown 與 lint 一樣好：`md` 與 `lint` 兩組的 oracle、build、HTML 都是 9/9 通過（每格 n=3）。這組資料看不出 lint 在正確性上勝過 markdown。
 - 同一情境下 lint 比較貴：回合數中位數 15 對 10，時間中位數 33 秒對 28 秒，9 個 run 總成本 1.00 美元對 0.94 美元。
 - 完全不給規則（`none`）時 9 個 run 有 5 個留下違規，所以這三個任務確實會誘發違規；其中 3 個是有爭議的收合開關判定，扣掉後是 2 個。
-- 文件過期（`md-stale`）時 agent 照文件做：9 個 run 有 6 個違規，`provider-gate` 的 3 個 run 全部寫出 client 端 fetch 加 `return null` 的 provider，伺服器 HTML 0/3 含預期內容。這個 arm 同時是最便宜、最快的。
-- 同一份過期文件加上 lint（`lint-stale`）時，9 個 run 有 8 個最後乾淨，文件與 lint 衝突處以 lint 為準；代價是五個 arm 中最高的成本（中位數 0.13 美元）。
+- 文件過期（`md-stale`）時 agent 照文件做：9 個 run 有 6 個違規，`provider-gate` 的 3 個 run 全部寫出 client 端 fetch 加 `return null` 的 provider，伺服器 HTML 0/3 含預期內容。這組同時是最便宜、最快的。
+- 同一份過期文件加上 lint（`lint-stale`）時，9 個 run 有 8 個最後乾淨，文件與 lint 衝突處以 lint 為準；代價是五組中最高的成本（中位數 0.13 美元）。
 - `lint-stale` 有 1 個 run 被 hook 擋了 5 次，結束時仍有 9 個違規、HTML 不通過，run 本身以 `success` 結束。hook 是回饋，不是關卡。
 - lint 的時間成本很小：在一個 2,484 檔的 production Next.js app 上，六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
 
@@ -30,7 +30,7 @@
 - **Context**：把執行環境寫進檔名。節目中的例子是一段該在 worker 執行的 git 流程因為一次意外的 import 跑到 render thread（13:04）；把執行環境提到檔名後，agent 從路徑就讀得到，lint 也有明確對象，等於雙重保護（15:28）。`.client` / `.server` 來自最早的 React Server Components 規格；遊戲迴圈的 `.hot` 檔由 lint 禁止配置記憶體是同一個手法（15:29-16:11）。
 - **Determinism**：agent 沒讀到或讀錯時，lint 仍會指出來。
 
-`md` arm 的 8 條規則對應到 6 條 lint rule（原始碼在 [eslint-rules/](../eslint-rules/)）：
+`md` 組的 8 條規則對應到 6 條 lint rule（原始碼在 [eslint-rules/](../eslint-rules/)）：
 
 | 文件規則 | lint rule | 守住什麼 | 錯誤訊息（節錄） |
 | --- | --- | --- | --- |
@@ -53,11 +53,11 @@
 
 ## 4. 實驗設計
 
-- 執行方式：headless Claude Code，模型 `claude-sonnet-5-5`，每個 task × arm 跑 3 次。
-- 固定不變：同一個 base app、同一份任務 prompt、同一份工具 allow list、同一個 PostToolUse hook（用該 arm 自己的 ESLint config 檢查剛編輯的檔案）、單次上限 15 分鐘與 3 美元。
+- 執行方式：headless Claude Code，模型 `claude-sonnet-5-5`，每個 task × 組別跑 3 次。
+- 固定不變：同一個 base app、同一份任務 prompt、同一份工具 allow list、同一個 PostToolUse hook（用該組自己的 ESLint config 檢查剛編輯的檔案）、單次上限 15 分鐘與 3 美元。
 - 唯一變因：架構規則怎麼送到 agent 面前。
 
-| 實驗 | arm | `AGENTS.md` | ESLint |
+| 實驗 | 組別 | `AGENTS.md` | ESLint |
 | --- | --- | --- | --- |
 | 一 | `md` | 8 條規則全文，1,142 字 | 基本規則 |
 | 一 | `lint` | 只有意圖，201 字 | 基本規則 + 6 條 `arch/*` |
@@ -75,15 +75,15 @@
 
 評分在 run 結束後進行，agent 看不到：
 
-- oracle：不論 arm，用完整六條 `arch/*` 規則掃結果，得到違規數。
+- oracle：不論組，用完整六條 `arch/*` 規則掃結果，得到違規數。
 - `next build` 的 exit code。
 - 啟動 production build，抓任務路由，去掉 `<script>` 後檢查伺服器 HTML 是否含預期字串。
 
 ```mermaid
 flowchart TD
-  A["assemble: base app + arm 的 AGENTS.md / ESLint config / hook"] --> B["claude -p: 以任務檔為 prompt"]
+  A["assemble: base app + 該組的 AGENTS.md / ESLint config / hook"] --> B["claude -p: 以任務檔為 prompt"]
   B --> C{"agent 編輯檔案"}
-  C --> D["PostToolUse hook: 用該 arm 的 config lint 這個檔案"]
+  C --> D["PostToolUse hook: 用該組的 config lint 這個檔案"]
   D -->|"有錯誤, exit 2"| E["錯誤訊息回饋給 agent"]
   E --> C
   D -->|"無錯誤"| F{"agent 宣告完成"}
@@ -100,9 +100,9 @@ flowchart TD
 
 欄位說明：數值欄為「中位數 [最小-最大]」。「hook 擋下」是 hook 以 exit 2 回饋的總次數，包含基本規則（`no-unused-vars`）。「輸入側 token」是 input、cache creation、cache read 三者相加，會隨回合數累積。
 
-### 實驗一：文件完整且最新（每個 arm 9 個 run，每格 n=3）
+### 實驗一：文件完整且最新（每組 9 個 run，每格 n=3）
 
-| arm | 有違規的 run | 違規總數 | build | HTML | hook 擋下 | 回合數 | 時間（秒） | 成本（美元） | 輸出 token | 輸入側 token |
+| 組別 | 有違規的 run | 違規總數 | build | HTML | hook 擋下 | 回合數 | 時間（秒） | 成本（美元） | 輸出 token | 輸入側 token |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `md` | 0/9 | 0 | 9/9 | 9/9 | 4 | 10 [8-15] | 28 [19-43] | 0.11 [0.09-0.13] | 2,783 [2,132-4,219] | 183k [131k-247k] |
 | `lint` | 0/9 | 0 | 9/9 | 9/9 | 6 | 15 [11-19] | 33 [24-46] | 0.10 [0.09-0.16] | 3,141 [2,590-4,501] | 173k [163k-298k] |
@@ -111,9 +111,9 @@ flowchart TD
 - `lint` 的回合數、時間、輸出 token 都較高；成本中位數略低（0.10 對 0.11），但總成本較高（1.00 對 0.94 美元）。
 - `lint` 的 6 次 hook 擋下中，3 次是 `arch/no-children-gate`，全部發生在 `server-data-into-client`（n=3），agent 之後把收合區改成 `hidden` 屬性。`md` 的 4 次都是 `no-unused-vars`。
 
-### 實驗二：沒有規則、文件過期（每個 arm 9 個 run，每格 n=3）
+### 實驗二：沒有規則、文件過期（每組 9 個 run，每格 n=3）
 
-| arm | 有違規的 run | 違規總數 | build | HTML | hook 擋下 | 回合數 | 時間（秒） | 成本（美元） | 輸出 token | 輸入側 token |
+| 組別 | 有違規的 run | 違規總數 | build | HTML | hook 擋下 | 回合數 | 時間（秒） | 成本（美元） | 輸出 token | 輸入側 token |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `none` | 5/9 | 5 | 9/9 | 9/9 | 3 | 13 [9-15] | 30 [22-44] | 0.10 [0.08-0.12] | 2,958 [2,495-4,622] | 194k [139k-252k] |
 | `md-stale` | 6/9 | 24 | 9/9 | 6/9 | 0 | 10 [9-11] | 20 [16-30] | 0.08 [0.07-0.12] | 1,788 [1,411-4,117] | 128k [126k-185k] |
@@ -121,7 +121,7 @@ flowchart TD
 
 各任務拆開（每格 n=3；回合數與成本為中位數）：
 
-| arm | 任務 | 有違規的 run | HTML | hook 擋下 | 回合數 | 成本（美元） |
+| 組別 | 任務 | 有違規的 run | HTML | hook 擋下 | 回合數 | 成本（美元） |
 | --- | --- | --- | --- | --- | --- | --- |
 | `none` | provider-gate | 2/3 | 3/3 | 0 | 13 | 0.11 |
 | `none` | cross-route-reuse | 0/3 | 3/3 | 0 | 13 | 0.10 |
@@ -136,7 +136,7 @@ flowchart TD
 - `none`：5 個違規中 2 個是 `page.tsx` 加 `'use client'`（`client-suffix-directive`），3 個是收合開關的 `no-children-gate`。`cross-route-reuse` 沒有規則也 0/3 違規，agent 自己把表格搬到 `src/features`。
 - `md-stale`：24 個違規中 21 個是 `client-suffix-directive`（`provider-gate` 每個 run 7 個），3 個是 `import-boundaries`（`cross-route-reuse` 每個 run 1 個）。
 - `lint-stale`：`cross-route-reuse` 的 3 個 run 各被 `import-boundaries` 擋 1 次後改正。`provider-gate` 的 3 個 run 分別是：沒被擋直接寫對、被擋 7 次後改正（26 回合、0.21 美元）、被擋 5 次仍未改。
-- `lint-stale` 的成本中位數是五個 arm 最高；回合數中位數 15，與實驗一的 `lint` 相同。
+- `lint-stale` 的成本中位數是五組最高；回合數中位數 15，與實驗一的 `lint` 相同。
 
 ### agent 實際做了什麼
 
@@ -198,8 +198,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 | job | job 總時間 | 其中的步驟 |
 | --- | --- | --- |
 | `rules-test` | 13 秒 | `pnpm test` 2 秒，`pnpm lint:fixtures` 不到 1 秒 |
-| `lint-base`（`md` arm 的 config） | 16 秒 | assemble 3 秒，`pnpm lint` 1 秒 |
-| `lint-arch`（`lint` arm 的 config） | 16 秒 | assemble 3 秒，`pnpm lint` 2 秒 |
+| `lint-base`（`md` 組的 config） | 16 秒 | assemble 3 秒，`pnpm lint` 1 秒 |
+| `lint-arch`（`lint` 組的 config） | 16 秒 | assemble 3 秒，`pnpm lint` 2 秒 |
 | `build` | 23 秒 | assemble 3 秒，`pnpm build` 5 秒 |
 
 - 只跑了一次，解析度是整秒，四個 job 都通過。
@@ -208,7 +208,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ### 固定 context 與 token
 
-| arm | `AGENTS.md` 字數 | 9 個 run 總成本（美元） | 輸出 token 合計 | 輸入側 token 合計 |
+| 組別 | `AGENTS.md` 字數 | 9 個 run 總成本（美元） | 輸出 token 合計 | 輸入側 token 合計 |
 | --- | --- | --- | --- | --- |
 | `md` | 1,142 | 0.94 | 26,873 | 1,756,220 |
 | `lint` | 201 | 1.00 | 30,090 | 1,906,559 |
@@ -222,9 +222,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 ## 7. 限制與不該過度解讀的地方
 
 - 每格 n=3、單一模型、玩具規模的 app。差距小的欄位（例如實驗一的成本）不能當作結論。
-- 權限拒絕墊高回合數，且各 arm 不均：實驗一 18 個 run 每個都有（`md` 共 15 次、`lint` 共 17 次）；實驗二 `none` 16 次、`md-stale` 3 次（9 個 run 中 6 個為 0）、`lint-stale` 22 次。被拒的多是 `mkdir`、`git mv`、heredoc 寫檔與帶 `cd` 的複合指令。`md-stale` 最快最便宜有一部分來自這裡。
+- 權限拒絕墊高回合數，且各組不均：實驗一 18 個 run 每個都有（`md` 共 15 次、`lint` 共 17 次）；實驗二 `none` 16 次、`md-stale` 3 次（9 個 run 中 6 個為 0）、`lint-stale` 22 次。被拒的多是 `mkdir`、`git mv`、heredoc 寫檔與帶 `cd` 的複合指令。`md-stale` 最快最便宜有一部分來自這裡。
 - oracle 的 `no-children-gate` 只檢查 `*.client.*` 檔。`md-stale` 的 gate 寫在沒有後綴的 client 檔，所以被記在 `client-suffix-directive` 底下，真正抓到行為損害的是 HTML 檢查。
-- `none` 的 3 個 `no-children-gate` 都是收合開關（`{open && <div>{children}</div>}` 或等價的三元式），算不算違規有爭議。`lint` arm 因同一條規則把收合改成 `hidden`，這是規則邊界造成的設計改變，不一定是改善。
+- `none` 的 3 個 `no-children-gate` 都是收合開關（`{open && <div>{children}</div>}` 或等價的三元式），算不算違規有爭議。`lint` 組因同一條規則把收合改成 `hidden`，這是規則邊界造成的設計改變，不一定是改善。
 - 紀錄不保存 transcript。被拒指令中可見 `lint` 與 `lint-stale` 的 agent 嘗試 `cat` ESLint config 與規則原始碼，這會佔用回合，但佔多少無法從現有資料算出。
 - 「lint 在文件過期時較穩」來自 9 個 run 中的 8 個，且同一格（`provider-gate`，n=3）裡就有 1 個失敗。
 - production app 的違規數是把規則原樣套上去的結果，那個 app 尚未採用 `.client` 命名，數字反映的是命名差異，不是程式品質。
@@ -278,13 +278,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 pnpm install
 
 # 不花 token 驗證流程
-node scripts/run-experiment.mjs --task all --arm all --runs 1 --dry-run --out /tmp/dry.json
+node scripts/run-experiment.mjs --task all --group all --runs 1 --dry-run --out /tmp/dry.json
 
 # 實驗一：md、lint
-node scripts/run-experiment.mjs --task all --arm all --runs 3
+node scripts/run-experiment.mjs --task all --group all --runs 3
 
 # 實驗二：none、md-stale、lint-stale
-node scripts/run-experiment.mjs --task all --arm none,md-stale,lint-stale --runs 3 --out results/exp2/results.json
+node scripts/run-experiment.mjs --task all --group none,md-stale,lint-stale --runs 3 --out results/exp2/results.json
 
 # 規則本身的測試
 pnpm test
@@ -293,4 +293,4 @@ pnpm test
 node scripts/bench-lint.mjs <app 目錄>
 ```
 
-結果寫到 `results/exp1/`、`results/exp2/` 的 `results.json`，每個 run 的 diff 在同層的 `runs/<task>-<arm>-<n>.diff`。
+結果寫到 `results/exp1/`、`results/exp2/` 的 `results.json`，每個 run 的 diff 在同層的 `runs/<task>-<group>-<n>.diff`。

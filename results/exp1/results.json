@@ -1,7 +1,7 @@
 [
   {
     "task": "provider-gate",
-    "arm": "md",
+    "group": "md",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -87,7 +87,7 @@
   },
   {
     "task": "provider-gate",
-    "arm": "md",
+    "group": "md",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -166,7 +166,7 @@
   },
   {
     "task": "provider-gate",
-    "arm": "md",
+    "group": "md",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -254,7 +254,7 @@
   },
   {
     "task": "provider-gate",
-    "arm": "lint",
+    "group": "lint",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -333,7 +333,7 @@
   },
   {
     "task": "provider-gate",
-    "arm": "lint",
+    "group": "lint",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -412,7 +412,7 @@
   },
   {
     "task": "provider-gate",
-    "arm": "lint",
+    "group": "lint",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -498,7 +498,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "md",
+    "group": "md",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -590,7 +590,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "md",
+    "group": "md",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -682,7 +682,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "md",
+    "group": "md",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -781,7 +781,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "lint",
+    "group": "lint",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -873,7 +873,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "lint",
+    "group": "lint",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -979,7 +979,7 @@
   },
   {
     "task": "cross-route-reuse",
-    "arm": "lint",
+    "group": "lint",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1071,7 +1071,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "md",
+    "group": "md",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1151,7 +1151,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "md",
+    "group": "md",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1231,7 +1231,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "md",
+    "group": "md",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1311,7 +1311,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "lint",
+    "group": "lint",
     "run": 1,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1392,7 +1392,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "lint",
+    "group": "lint",
     "run": 2,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
@@ -1480,7 +1480,7 @@
   },
   {
     "task": "server-data-into-client",
-    "arm": "lint",
+    "group": "lint",
     "run": 3,
     "model": "claude-sonnet-5-5",
     "dryRun": false,
