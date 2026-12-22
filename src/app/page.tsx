@@ -14,7 +14,7 @@ export default function HomePage() {
         <p className="eyebrow">lint-base-verification-example</p>
         <h1>Architecture rules, enforced by lint</h1>
         <p className="lead">
-          Seven ESLint rules replace a page of markdown instructions. Run <code>pnpm lint:demo</code> to watch them
+          Eight ESLint rules replace a page of markdown instructions. Run <code>pnpm lint:demo</code> to watch them
           fire.
         </p>
         <ul className="card-list">
@@ -28,10 +28,12 @@ export default function HomePage() {
           ))}
         </ul>
         <p className="hint">
-          Meanwhile, shovel some snow: sweep the pile with your mouse, or hold and drag to scoop it into snowballs.
+          Meanwhile, there is snow to shovel. Press and drag across the pile to scoop a snowball, then roll it over
+          the snow to grow it or throw it. Once two snowballs have grown eyes, knock them together to build a snowman.
+          Click a snowman three times to knock it over.
         </p>
       </section>
-      <Snowfall pileKey="home" maxPileHeight={120} />
+      <Snowfall maxPileHeight={120} />
     </>
   )
 }

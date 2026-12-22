@@ -17,6 +17,7 @@ const code = 'export const a = 1'
 
 ruleTester.run('file-naming', rule, {
   valid: [
+    'snow-sim.hot.ts',
     'page.tsx',
     'not-found.tsx',
     'global-error.tsx',

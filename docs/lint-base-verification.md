@@ -1,12 +1,12 @@
 # 把架構規則從 markdown 搬到 lint
 
-這個 repo 是一個十二個檔案的 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
+這個 repo 是一個小型 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
 lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測的原始紀錄與每個 run 的 diff 保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint/results)。
 
 ## 1. 一頁結論
 
-- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 8 個 error，七條規則都出現，每條訊息寫明怎麼修。
+- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
+- **看得到它在作用**：app 裡故意留了八處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 9 個 error，八條規則都出現，每條訊息寫明怎麼修。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
@@ -42,6 +42,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 7 kebab-case、`_content` 無 index | `arch/file-naming` | 檔名格式 | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...` |
 | 8 只用 named export | `arch/no-default-export` | Next 保留檔與 config 以外不得 default export | `Default export is not allowed in '...'. Use a named export ...` |
 | （文字版沒有這條） | `arch/runtime-api-suffix` | `document`、`window` 等只出現在 `.client` 檔；`next/headers` 只出現在 `.server` 檔與 page / layout / route | `'document' only exists in the browser, but 'cookie-sync.ts' is not named *.client.*, so nothing says where this code runs. Decide it now. ...` |
+| （文字版沒有這條） | `arch/no-alloc-in-hot` | `*.hot.ts` 檔的函式內不配置記憶體：沒有物件與陣列字面值、`new`、closure、spread、`for...of`、`.map()` 這類呼叫 | `An array literal allocates on every call, and 'snow-sim.hot.ts' is a .hot file whose functions run every frame. Allocate once in the setup code ...` |
 
 ### 第七條在擋什麼
 
@@ -53,7 +54,20 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 `arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須叫 `*.client.*`，而 `.client` 檔不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法。
 
-嚴重度分級（這個 repo 七條都設為 `error`）：
+### 第八條：`.hot` 檔
+
+節目裡 `.hot` 的例子是遊戲迴圈：每幀執行的程式碼一配置記憶體，垃圾回收就會造成掉幀，所以用檔名標出這類檔案，再由 lint 禁止配置。這個 repo 首頁的雪景是同一種程式碼，每幀更新上千片雪花。
+
+原本的寫法每幀都在配置：`debris.filter(...)` 產生新陣列與 closure、雪花重生時 `Object.assign(flake, spawnFlake())` 產生新物件、pointermove 每次建立 `{ x, y }`。改寫後拆成兩個檔案：
+
+| 檔案 | 什麼時候執行 | 可以配置記憶體嗎 |
+| --- | --- | --- |
+| `snow-sim.hot.ts` | 每一幀 | 不行，資料放在事先配置的 typed array，用索引迴圈走訪 |
+| `snowfield.client.ts` | 啟動、resize、使用者操作 | 可以，typed array 與 DOM 節點都在這裡建好再傳進去 |
+
+規則是語法層級的：它看得到字面值與呼叫，看不到被呼叫的函式內部有沒有配置，也沒有量測這次改寫實際省下多少垃圾回收時間。
+
+嚴重度分級（這個 repo 八條都設為 `error`）：
 
 | 等級 | 放什麼 | 判準 |
 | --- | --- | --- |
@@ -65,7 +79,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 ## 4. 看 lint 作用
 
-三個地方會跑到這七條規則：
+三個地方會跑到這八條規則：
 
 | 時機 | 指令或機制 | 作用 |
 | --- | --- | --- |
@@ -73,7 +87,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-app 的 `/inference` 頁故意寫錯七個地方，每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 8 個 error。節錄：
+app 裡故意寫錯八個地方（七個在 `/inference` 頁，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 9 個 error。節錄：
 
 ```
 src/app/inference/page.tsx
@@ -191,7 +205,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 | 單檔 lint（新行程） | 253.1 ms |
 
 - 六條規則讓整包 lint 多 313.9 ms，其中規則 handler 佔 25.0 ms；其餘差額 bench 沒有拆解。
-- 七條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
+- 八條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
 
 ### CI 時間
 
@@ -251,7 +265,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 | 放在 hook | 放在 CI |
 | --- | --- |
-| 只需單檔 AST 的規則（本文七條都是） | 整個專案的 lint |
+| 只需單檔 AST 的規則（本文八條都是） | 整個專案的 lint |
 | 單檔約 0.25 秒的量級 | 需要型別資訊的規則、`tsc`、`next build` |
 | 只輸出 error，訊息寫明修法 | 伺服器 HTML 或 e2e 這類行為檢查 |
 
@@ -263,13 +277,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ## 9. 自己跑
 
-需要 Node.js 22 以上與 pnpm。
+需要 Node.js 24 以上與 pnpm（測試直接 import `.ts` 檔，靠 Node 內建的型別移除）。
 
 ```bash
 pnpm install
 pnpm lint              # 0 個 error
-pnpm lint:demo         # 無視 eslint-disable，8 個 error
-pnpm test              # 規則的 137 個測試
+pnpm lint:demo         # 無視 eslint-disable，9 個 error
+pnpm test              # 159 個測試（規則 152 個，雪景的純函式 7 個）
 pnpm build
 pnpm bench <app 目錄>   # 量規則在另一個 app 上的耗時與現況違規數
 ```

@@ -1,6 +1,6 @@
 # lint-base-verification-example
 
-給 coding agent 的架構規則，不寫成一條一條的 markdown，改寫成 lint rule。這個 repo 是一個十二個檔案的 Next.js 16 app，用來示範這件事。
+給 coding agent 的架構規則，不寫成一條一條的 markdown，改寫成 lint rule。這個 repo 是一個小型 Next.js 16 app，用來示範這件事；首頁是一個鏟雪小遊戲。
 
 - [AGENTS.md](AGENTS.md) 只有 201 字，只寫意圖。
 - 原本要寫成文字的 8 條規則（[docs/rules-as-markdown.md](docs/rules-as-markdown.md)，1,142 字）由 [eslint-rules/](eslint-rules/) 的規則強制。
@@ -16,7 +16,7 @@ app 有兩個頁面，都要顯示同一個放在 cookie 裡的 feature flag ove
 ```bash
 pnpm install
 pnpm lint        # 0 個 error
-pnpm lint:demo   # 無視所有 eslint-disable：8 個 error，七條規則都出現
+pnpm lint:demo   # 無視所有 eslint-disable：9 個 error，八條規則都出現
 ```
 
 要一條一條看，就刪掉對應的那行 `eslint-disable` 註解（搜尋 `demo`），再跑 `pnpm lint`：
@@ -30,6 +30,7 @@ pnpm lint:demo   # 無視所有 eslint-disable：8 個 error，七條規則都�
 | 5 | `src/components/RegionBadge.tsx` | `arch/no-default-export` | 用了 default export |
 | 6 | `src/endpoints/region.server.ts` | `arch/server-only-marker` | `.server` 檔沒有 `import 'server-only'` |
 | 7 | `src/features/feature-flag/cookie-sync.ts` | `arch/runtime-api-suffix` | 沒有後綴的檔案用了 `document.cookie` |
+| 8 | `src/features/snow/snow-sim.hot.ts` | `arch/no-alloc-in-hot` | 每幀執行的函式裡建了一個陣列 |
 
 ### demo 7 和 3：沒決定這個 domain 在哪裡跑
 
@@ -39,6 +40,15 @@ pnpm lint:demo   # 無視所有 eslint-disable：8 個 error，七條規則都�
 - 瀏覽器接手後才讀到，畫面再換一次。
 
 `arch/runtime-api-suffix` 在這個檔案用到 `document` 的那一刻就要求決定：首屏需要這個值，就改在伺服器讀（`cookies()`，放在 `*.server.ts`）；真的只在瀏覽器用，就改名成 `*.client.ts`。`/deployment` 是前者的寫法，寫 cookie 的動作留在 `new-table-toggle.client.tsx` 的 click handler 裡。
+
+### demo 8：`.hot` 檔不配置記憶體
+
+首頁的雪景每一幀都要更新上千片雪花。`src/features/snow/` 把它拆成兩個檔案：
+
+- `snow-sim.hot.ts`：每幀執行的模擬與繪圖。資料放在事先配置好的 typed array，函式裡不建物件、陣列或 closure。
+- `snowfield.client.ts`：只在啟動、resize、使用者操作時執行，負責配置記憶體、建 DOM、掛事件。
+
+`arch/no-alloc-in-hot` 檢查所有 `*.hot.ts` 檔：函式內出現物件或陣列字面值、`new`、closure、spread、`for...of`，或 `.map()`、`.filter()` 這類會回傳新陣列的呼叫，就報錯。檔案最上層的常數不受限，因為只執行一次。
 
 後果看得到。`pnpm build && pnpm start` 之後：
 
@@ -55,11 +65,13 @@ curl -s -H 'Cookie: flag-new-table=1' localhost:3000/inference | grep -c 'New ta
 src/
   app/deployment/        照規則寫的頁面
   app/inference/         故意寫錯的頁面（demo 1、2）
+  app/page.tsx           首頁
   features/feature-flag/ 同一個 cookie override 的兩種寫法（demo 3、7）
+  features/snow/         首頁的鏟雪遊戲（demo 8）
   components/            page-header、RegionBadge（demo 4、5）
   endpoints/             deployment.server、region.server（demo 6）
-eslint.config.mjs        基本規則 + 七條 arch/* 規則
-eslint-rules/            七條規則的實作，每條旁邊是它的測試（pnpm test）
+eslint.config.mjs        基本規則 + 八條 arch/* 規則
+eslint-rules/            八條規則的實作，每條旁邊是它的測試（pnpm test）
 .claude/                 編輯後 lint 該檔的 hook
 AGENTS.md                給 agent 的意圖
 docs/                    文章、規則的 markdown 版本、lint 耗時資料

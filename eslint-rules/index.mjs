@@ -1,6 +1,7 @@
 import clientSuffixDirective from './client-suffix-directive.mjs'
 import fileNaming from './file-naming.mjs'
 import importBoundaries from './import-boundaries.mjs'
+import noAllocInHot from './no-alloc-in-hot.mjs'
 import noChildrenGate from './no-children-gate.mjs'
 import noDefaultExport from './no-default-export.mjs'
 import runtimeApiSuffix from './runtime-api-suffix.mjs'
@@ -16,6 +17,7 @@ export const plugin = {
     'no-children-gate': noChildrenGate,
     'file-naming': fileNaming,
     'no-default-export': noDefaultExport,
+    'no-alloc-in-hot': noAllocInHot,
   },
 }
 

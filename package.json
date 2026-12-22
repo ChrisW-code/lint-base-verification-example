@@ -8,7 +8,7 @@
     "lint": "eslint src",
     "lint:demo": "eslint src --no-inline-config",
     "typecheck": "tsc --noEmit",
-    "test": "node --test eslint-rules/*.test.mjs",
+    "test": "node --test 'eslint-rules/*.test.mjs' 'src/**/*.test.mjs'",
     "bench": "node scripts/bench-lint.mjs"
   },
   "dependencies": {
