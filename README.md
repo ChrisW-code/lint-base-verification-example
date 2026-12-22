@@ -8,12 +8,12 @@
 
 ## Demo
 
-app 有兩個頁面。`/deployment` 照規則寫；`/inference` 故意寫錯六個地方，每一處都用 `eslint-disable` 壓住，所以 `pnpm lint` 是綠的。
+app 有兩個頁面。`/deployment` 照規則寫；`/inference` 故意寫錯七個地方，每一處都用 `eslint-disable` 壓住，所以 `pnpm lint` 是綠的。
 
 ```bash
 pnpm install
 pnpm lint        # 0 個 error
-pnpm lint:demo   # 無視所有 eslint-disable：7 個 error，六條規則都出現
+pnpm lint:demo   # 無視所有 eslint-disable：8 個 error，六條規則都出現
 ```
 
 要一條一條看，就刪掉對應的那行 `eslint-disable` 註解（搜尋 `demo`），再跑 `pnpm lint`：
@@ -26,6 +26,9 @@ pnpm lint:demo   # 無視所有 eslint-disable：7 個 error，六條規則都�
 | 4 | `src/components/RegionBadge.tsx` | `arch/file-naming` | 檔名不是 kebab-case |
 | 5 | `src/components/RegionBadge.tsx` | `arch/no-default-export` | 用了 default export |
 | 6 | `src/endpoints/region.server.ts` | `arch/server-only-marker` | `.server` 檔沒有 `import 'server-only'` |
+| 7 | `src/components/ready-gate.client.tsx` | `arch/import-boundaries` | `.client` 檔 import `.server` 模組 |
+
+demo 6 和 7 是一組：`.server` 檔少了 `server-only`，所以 client 檔 import 它時 build 不會擋，伺服器端的程式碼就這樣進了瀏覽器的 bundle。把 demo 6 修好（加上 `import 'server-only'`）之後 build 會失敗；lint 則在編輯當下就指出 demo 7，並說明該怎麼改。
 
 這些錯誤在執行時看得到後果。`pnpm build && pnpm start` 之後：
 
@@ -42,7 +45,7 @@ curl -s localhost:3000/inference | grep -c llama-prod      # 0：整頁被 Ready
 src/
   app/deployment/      照規則寫的頁面
   app/inference/       故意寫錯的頁面（demo 1、2）
-  components/          page-header、ready-gate（demo 3）、RegionBadge（demo 4、5）
+  components/          page-header、ready-gate（demo 3、7）、RegionBadge（demo 4、5）
   endpoints/           deployment.server、region.server（demo 6）
 eslint.config.mjs      基本規則 + 六條 arch/* 規則
 eslint-rules/          六條規則的實作，每條旁邊是它的測試（pnpm test）
