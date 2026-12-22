@@ -33,7 +33,7 @@ export default function HomePage() {
           Click a snowman three times to knock it over.
         </p>
       </section>
-      <Snowfall maxPileHeight={120} />
+      <Snowfall maxPileHeight={40} />
     </>
   )
 }
