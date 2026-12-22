@@ -159,35 +159,12 @@ export function rollOver(state: SnowState, ball: number, fromX: number, toX: num
   if (snow > 0) growSnowball(state, ball, snow)
 }
 
-export function sweepPile(
-  state: SnowState,
-  startX: number,
-  cursorX: number,
-  pushX: number,
-  canScoop: boolean,
-  canFling: boolean,
-) {
+export function scoopPile(state: SnowState, startX: number, cursorX: number) {
   const from = Math.max(0, Math.min(startX, cursorX) - SWEEP_RADIUS)
   const to = Math.min(state.width, Math.max(startX, cursorX) + SWEEP_RADIUS)
   let scooped = 0
   for (let column = from; column < to; column++) {
-    const columnHeight = state.pile[column]
-    if (canScoop) {
-      scooped += columnHeight
-      state.pile[column] = 0
-      continue
-    }
-    if (!canFling) continue
-    const awayFromCursor = Math.sign(column - cursorX) || randomDirection()
-    for (let level = 0; level < columnHeight; level++) {
-      pushDebris(
-        state,
-        column,
-        state.height - 1 - level,
-        awayFromCursor * randomBetween(0.4, 1.8) + pushX,
-        -randomBetween(1.2, 3.4),
-      )
-    }
+    scooped += state.pile[column]
     state.pile[column] = 0
   }
   return scooped

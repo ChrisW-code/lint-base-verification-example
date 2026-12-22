@@ -15,6 +15,7 @@ import {
   pokeSnowman,
   respawnFlake,
   rollOver,
+  scoopPile,
   SNOWMAN_BODY_RADIUS,
   SNOWMAN_HEIGHT,
   snowmanBaseY,
@@ -23,14 +24,11 @@ import {
   stepFlakes,
   stepSnowballs,
   stepSnowmen,
-  sweepPile,
 } from './snow-sim.hot'
 
 const MAX_FRAME_STEPS = 3
 const FLAKES_PER_10K_SQUARE_PX = 12
 const SWEEP_REACH_ABOVE_PILE = 24
-const SWEEP_PUSH_FACTOR = 0.15
-const MAX_SWEEP_PUSH = 2
 const SNOWBALL_FORM_MASS = 48
 const MAX_THROW_SPEED = 14
 const THROW_HOLD_STILL_MS = 100
@@ -110,7 +108,6 @@ export function startSnowfield(
   let pointerX = 0
   let pointerY = 0
   let hasPointerMoved = false
-  let isPointerPressed = false
   let previousSweepX = -1
   let sweptMass = 0
   let isShoveling = false
@@ -221,8 +218,8 @@ export function startSnowfield(
     setStageCursor('')
   }
 
-  const sweep = (frameSteps: number) => {
-    if (state.heldBall >= 0 || !hasPointerMoved) return
+  const shovel = () => {
+    if (!isShoveling || !hasPointerMoved) return
     hasPointerMoved = false
     if (!isNearPile(pointerX, pointerY)) {
       previousSweepX = -1
@@ -231,9 +228,8 @@ export function startSnowfield(
     const x = Math.round(pointerX - stageLeft)
     const startX = previousSweepX < 0 ? x : previousSweepX
     previousSweepX = x
-    const pushX = clamp(((x - startX) / frameSteps) * SWEEP_PUSH_FACTOR, MAX_SWEEP_PUSH)
-    const canScoop = isShoveling && hasFreeSnowball(state)
-    sweptMass += sweepPile(state, startX, x, pushX, canScoop, !isPointerPressed)
+    if (!hasFreeSnowball(state)) return
+    sweptMass += scoopPile(state, startX, x)
     if (sweptMass < SNOWBALL_FORM_MASS) return
     const ball = addSnowball(state, x, sweptMass)
     sweptMass = 0
@@ -277,7 +273,7 @@ export function startSnowfield(
     lastFrameAt = now
     if (frameSteps > 0) {
       resolveHeldVelocity()
-      sweep(frameSteps)
+      shovel()
       stepFlakes(state, frameSteps)
       stepDebris(state, frameSteps)
       stepSnowballs(state, frameSteps)
@@ -294,7 +290,6 @@ export function startSnowfield(
     pointerX = event.clientX
     pointerY = event.clientY
     hasPointerMoved = true
-    isPointerPressed = event.buttons !== 0
     if (state.heldBall >= 0) dragSnowball(state.heldBall, pointerX, pointerY)
     else if (isShoveling) setStageCursor(SHOVEL_CURSOR)
   }
@@ -305,13 +300,13 @@ export function startSnowfield(
     if (!isNearPile(event.clientX, event.clientY)) return
     event.preventDefault()
     isShoveling = true
+    previousSweepX = -1
     trackPointer(event)
   }
 
   const releasePointer = () => {
     releaseSnowball()
     stopShoveling()
-    isPointerPressed = false
   }
 
   ballHandles.forEach((handle, ball) => {
