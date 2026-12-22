@@ -3,6 +3,7 @@ import fileNaming from './file-naming.mjs'
 import importBoundaries from './import-boundaries.mjs'
 import noChildrenGate from './no-children-gate.mjs'
 import noDefaultExport from './no-default-export.mjs'
+import runtimeApiSuffix from './runtime-api-suffix.mjs'
 import serverOnlyMarker from './server-only-marker.mjs'
 
 export const plugin = {
@@ -10,6 +11,7 @@ export const plugin = {
   rules: {
     'client-suffix-directive': clientSuffixDirective,
     'server-only-marker': serverOnlyMarker,
+    'runtime-api-suffix': runtimeApiSuffix,
     'import-boundaries': importBoundaries,
     'no-children-gate': noChildrenGate,
     'file-naming': fileNaming,

@@ -1,15 +1,15 @@
 # 把架構規則從 markdown 搬到 lint
 
-這個 repo 是一個九個檔案的 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
+這個 repo 是一個十二個檔案的 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
 lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測的原始紀錄與每個 run 的 diff 保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint/results)。
 
 ## 1. 一頁結論
 
-- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 8 個 error，六條規則都出現，每條訊息寫明怎麼修。
+- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態。`AGENTS.md` 縮到 201 字，只留意圖。
+- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 8 個 error，七條規則都出現，每條訊息寫明怎麼修。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
-- **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
+- **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
 - **兩個邊界**：hook 是回饋不是關卡，CI 的 lint 必須是 required check；lint 表達不了的判斷仍然要留在 `AGENTS.md`。
 
 ## 2. 問題
@@ -41,8 +41,19 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 3 有 `children` 就要渲染 | `arch/no-children-gate` | client 元件每條 return 路徑都渲染 `children` | `This client component receives children but this return path does not render them, ...` |
 | 7 kebab-case、`_content` 無 index | `arch/file-naming` | 檔名格式 | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...` |
 | 8 只用 named export | `arch/no-default-export` | Next 保留檔與 config 以外不得 default export | `Default export is not allowed in '...'. Use a named export ...` |
+| （文字版沒有這條） | `arch/runtime-api-suffix` | `document`、`window` 等只出現在 `.client` 檔；`next/headers` 只出現在 `.server` 檔與 page / layout / route | `'document' only exists in the browser, but 'cookie-sync.ts' is not named *.client.*, so nothing says where this code runs. Decide it now. ...` |
 
-嚴重度分級（這個 repo 六條都設為 `error`）：
+### 第七條在擋什麼
+
+一個 domain 的資料如果伺服器和瀏覽器都讀得到（典型是 cookie），最容易出事的是沒有人決定它該在哪一邊讀。常見的結果是一個沒有後綴的檔案，裡面用 `typeof window === 'undefined'` 分岔：
+
+- 伺服器 render 時拿不到值，只好先畫預設值或 `return null`。
+- 瀏覽器接手後才讀到，於是有人把讀取往前搬到 render 階段，連帶把寫 cookie、訂閱 store 這些副作用也搬了進去。
+- 伺服器與瀏覽器各自在不同時機更新，兩邊看到的值對不上。
+
+`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須叫 `*.client.*`，而 `.client` 檔不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法。
+
+嚴重度分級（這個 repo 七條都設為 `error`）：
 
 | 等級 | 放什麼 | 判準 |
 | --- | --- | --- |
@@ -54,7 +65,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 ## 4. 看 lint 作用
 
-三個地方會跑到這六條規則：
+三個地方會跑到這七條規則：
 
 | 時機 | 指令或機制 | 作用 |
 | --- | --- | --- |
@@ -74,19 +85,27 @@ src/app/inference/page.tsx
                route's directory. Move the shared code to src/features/<domain>/ or src/components/
                ...   arch/import-boundaries
 
-src/components/ready-gate.client.tsx
-  14:17  error  This client component receives `children` but this return path does not render them, so
+src/features/feature-flag/cookie-sync.ts
+  5:14  error  'document' only exists in the browser, but 'cookie-sync.ts' is not named *.client.*, so
+               nothing says where this code runs. Decide it now. If the first render needs this value,
+               read it on the server instead (for a cookie: `cookies()` from 'next/headers' in a
+               *.server.ts file) and pass it down as props. ...   arch/runtime-api-suffix
+
+src/features/feature-flag/flag-gate.client.tsx
+  13:40  error  This client component receives `children` but this return path does not render them, so
                 the first render is blocked on client-side state. Render `children` on every return
                 path. If the decision depends on data, make it on the server ...   arch/no-children-gate
 ```
 
-這些錯誤有實際後果：build 之後 `/deployment` 的伺服器 HTML 含有資料列，`/inference` 的伺服器 HTML 是空的，因為整頁被 `ReadyGate` 的 `return null` 擋住。
+這些錯誤有實際後果：帶著 override cookie 請求時，`/deployment` 的伺服器 HTML 已經是 override 後的結果，`/inference` 的伺服器 HTML 是空的，因為整頁被 `FlagGate` 的 `return null` 擋住。
 
 錯誤訊息就是給 agent 的 context：它只在違規發生的那一刻出現，而且說明修法，不佔每個 session 的固定 context。
 
 agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行 `ESLint found errors in <檔案>. Fix them before continuing:`。
 
 ## 5. agent 實測
+
+這一節與第 6 節的數字是在只有前六條規則時量的，`arch/runtime-api-suffix` 是之後加的，沒有重跑。
 
 做法：headless Claude Code（`claude -p`），模型 `claude-sonnet-5-5`，三題任務各跑 3 次。任務 prompt 不提任何規則，而且每題最省事的寫法都會違規。跑完後用六條規則掃結果、跑 `next build`、啟動 production build 檢查伺服器回傳的 HTML。
 
@@ -172,7 +191,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 | 單檔 lint（新行程） | 253.1 ms |
 
 - 六條規則讓整包 lint 多 313.9 ms，其中規則 handler 佔 25.0 ms；其餘差額 bench 沒有拆解。
-- 六條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
+- 七條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
 
 ### CI 時間
 
@@ -232,7 +251,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 | 放在 hook | 放在 CI |
 | --- | --- |
-| 只需單檔 AST 的規則（本文六條都是） | 整個專案的 lint |
+| 只需單檔 AST 的規則（本文七條都是） | 整個專案的 lint |
 | 單檔約 0.25 秒的量級 | 需要型別資訊的規則、`tsc`、`next build` |
 | 只輸出 error，訊息寫明修法 | 伺服器 HTML 或 e2e 這類行為檢查 |
 
@@ -250,9 +269,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 pnpm install
 pnpm lint              # 0 個 error
 pnpm lint:demo         # 無視 eslint-disable，8 個 error
-pnpm test              # 規則的 123 個測試
+pnpm test              # 規則的 137 個測試
 pnpm build
-pnpm bench <app 目錄>   # 量六條規則在另一個 app 上的耗時與現況違規數
+pnpm bench <app 目錄>   # 量規則在另一個 app 上的耗時與現況違規數
 ```
 
 第 5 節的實驗 runner、對照設定與 45 個 run 的紀錄不在 main 上，保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint)。
