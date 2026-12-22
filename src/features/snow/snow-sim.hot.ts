@@ -204,15 +204,24 @@ function snowballAt(state: SnowState, x: number, y: number) {
   return -1
 }
 
+function topOfSnowballs(state: SnowState) {
+  let top = Infinity
+  for (let ball = 0; ball < MAX_SNOWBALLS; ball++) {
+    if (state.ballAlive[ball] === 1) top = Math.min(top, state.ballY[ball] - state.ballRadius[ball])
+  }
+  return top
+}
+
 export function stepFlakes(state: SnowState, frameSteps: number) {
   const { width, height, pile, maxPileHeight } = state
   const fallSteps = frameSteps * state.fallSpeed
+  const snowballsTop = topOfSnowballs(state)
   for (let index = 0; index < state.flakeCount; index++) {
     const y = state.flakeY[index] + state.flakeSpeed[index] * fallSteps
     const x = (state.flakeX[index] + state.flakeDrift[index] * fallSteps + width) % width
     state.flakeY[index] = y
     state.flakeX[index] = x
-    const hitBall = snowballAt(state, x, y)
+    const hitBall = y < snowballsTop ? -1 : snowballAt(state, x, y)
     if (hitBall >= 0) {
       growSnowball(state, hitBall, 1)
       respawnFlake(state, index, -2)
@@ -362,6 +371,9 @@ export function collideSnowballs(state: SnowState) {
   }
 }
 
+export const snowmanBaseY = (state: SnowState, snowman: number) =>
+  state.height - state.pile[Math.round(state.snowmanX[snowman])]
+
 export function pokeSnowman(state: SnowState, snowman: number) {
   state.snowmanClicks[snowman] += 1
   state.snowmanShake[snowman] = SNOWMAN_SHAKE_STEPS
@@ -371,7 +383,7 @@ export function pokeSnowman(state: SnowState, snowman: number) {
     pushDebris(
       state,
       state.snowmanX[snowman] + randomBetween(-10, 10),
-      state.height - randomBetween(0, SNOWMAN_HEIGHT),
+      snowmanBaseY(state, snowman) - randomBetween(0, SNOWMAN_HEIGHT),
       randomBetween(-1.5, 1.5),
       -randomBetween(0.5, 2.5),
     )
@@ -415,8 +427,9 @@ function drawSnowman(context: CanvasRenderingContext2D, state: SnowState, snowma
   const shake = state.snowmanShake[snowman]
   const sway = shake > 0 ? Math.round(Math.sin(shake * 4) * SNOWMAN_SHAKE_REACH) : 0
   const x = Math.round(state.snowmanX[snowman]) + sway
-  const bodyY = state.height - SNOWMAN_BODY_RADIUS
-  const headY = state.height - SNOWMAN_HEIGHT + SNOWMAN_HEAD_RADIUS
+  const baseY = snowmanBaseY(state, snowman)
+  const bodyY = baseY - SNOWMAN_BODY_RADIUS
+  const headY = baseY - SNOWMAN_HEIGHT + SNOWMAN_HEAD_RADIUS
   context.fillStyle = PILE_BODY_COLOR
   fillDisc(context, x, bodyY, SNOWMAN_BODY_RADIUS)
   fillDisc(context, x, headY, SNOWMAN_HEAD_RADIUS)
@@ -432,20 +445,29 @@ function drawSnowman(context: CanvasRenderingContext2D, state: SnowState, snowma
   context.fillRect(x - 1, headY, 5, 2)
 }
 
-export function drawSnow(context: CanvasRenderingContext2D, state: SnowState) {
+function drawPileRuns(context: CanvasRenderingContext2D, state: SnowState, isBody: number) {
   const { width, height, pile } = state
+  let runStart = 0
+  for (let x = 1; x <= width; x++) {
+    if (x < width && pile[x] === pile[runStart]) continue
+    const runHeight = pile[runStart]
+    if (runHeight > isBody) {
+      context.fillRect(runStart, height - runHeight + isBody, x - runStart, isBody ? runHeight - 1 : 1)
+    }
+    runStart = x
+  }
+}
+
+export function drawSnow(context: CanvasRenderingContext2D, state: SnowState) {
+  const { width, height } = state
   context.clearRect(0, 0, width, height)
   drawFlakes(context, state)
   // eslint-disable-next-line arch/no-alloc-in-hot -- demo 8: delete this line
   const pileColors = [PILE_BODY_COLOR, PILE_TOP_COLOR]
   context.fillStyle = pileColors[0]
-  for (let x = 0; x < width; x++) {
-    if (pile[x] > 1) context.fillRect(x, height - pile[x] + 1, 1, pile[x] - 1)
-  }
+  drawPileRuns(context, state, 1)
   context.fillStyle = pileColors[1]
-  for (let x = 0; x < width; x++) {
-    if (pile[x] > 0) context.fillRect(x, height - pile[x], 1, 1)
-  }
+  drawPileRuns(context, state, 0)
   for (let index = 0; index < state.debrisCount; index++) {
     context.fillRect(Math.round(state.debrisX[index]), Math.round(state.debrisY[index]), 1, 1)
   }

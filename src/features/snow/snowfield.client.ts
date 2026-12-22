@@ -17,6 +17,7 @@ import {
   rollOver,
   SNOWMAN_BODY_RADIUS,
   SNOWMAN_HEIGHT,
+  snowmanBaseY,
   type SnowState,
   stepDebris,
   stepFlakes,
@@ -101,6 +102,7 @@ export function startSnowfield(
   const placedBallY = new Float64Array(MAX_SNOWBALLS).fill(Number.NaN)
   const placedBallSize = new Float64Array(MAX_SNOWBALLS).fill(Number.NaN)
   const placedSnowmanX = new Float64Array(MAX_SNOWMEN).fill(Number.NaN)
+  const placedSnowmanY = new Float64Array(MAX_SNOWMEN).fill(Number.NaN)
 
   let stageLeft = 0
   let stageTop = 0
@@ -260,9 +262,13 @@ export function startSnowfield(
       const handle = snowmanHandles[snowman]
       const isAlive = state.snowmanAlive[snowman] === 1
       if (handle.hidden === isAlive) handle.hidden = !isAlive
-      if (!isAlive || state.snowmanX[snowman] === placedSnowmanX[snowman]) continue
-      placedSnowmanX[snowman] = state.snowmanX[snowman]
-      handle.style.transform = `translate(${state.snowmanX[snowman] - SNOWMAN_BODY_RADIUS}px, ${state.height - SNOWMAN_HEIGHT}px)`
+      if (!isAlive) continue
+      const x = state.snowmanX[snowman] - SNOWMAN_BODY_RADIUS
+      const y = snowmanBaseY(state, snowman) - SNOWMAN_HEIGHT
+      if (x === placedSnowmanX[snowman] && y === placedSnowmanY[snowman]) continue
+      placedSnowmanX[snowman] = x
+      placedSnowmanY[snowman] = y
+      handle.style.transform = `translate(${x}px, ${y}px)`
     }
   }
 
