@@ -1,0 +1,125 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --text: #e8ecf4;
+  --muted: #a6b0c3;
+  --accent: #7dd3fc;
+  --line: rgb(255 255 255 / 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: linear-gradient(var(--bg), #16213a);
+  color: var(--text);
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 24px 160px;
+}
+
+code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.1);
+  font-family: ui-monospace, monospace;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+}
+
+.hero h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.2;
+}
+
+.lead {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 200ms, border-color 200ms;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.card span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hint {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.snow-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.snow-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.snowball-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.snowball-handle:active {
+  cursor: grabbing;
+}
