@@ -1,3 +1,10 @@
+# 同一組規則寫成 markdown 的樣子
+
+這份文件不會被任何 agent 載入，只用來對照。它是「如果不用 lint，`AGENTS.md` 要寫成這樣」的版本：8 條架構規則加一棵決策樹，共 1,142 字。
+這個 repo 實際使用的 [AGENTS.md](../AGENTS.md) 只有 201 字，第 1 到 8 條改由 [eslint-rules/](../eslint-rules/) 的六條規則強制，對應關係見[文章第 3 節](./lint-base-verification.md#3-做法)。
+
+---
+
 # AGENTS.md
 
 ## Project context
@@ -36,14 +43,14 @@ After every file edit a hook runs ESLint on the edited file and reports its erro
 
 There are eight rules. Each one exists to keep the first render on the server and to keep ownership of code readable from its path.
 
-### 1. Interactivity is declared with `'use client'`
+### 1. Client or server is decided by the file name
 
-A file that uses a client React API (`useState`, `useEffect`, `useRef`, `useContext`, `createContext`, `useReducer`, event handlers that need state, ...) starts with `'use client'`. Put the directive at the top of whichever file needs it; no file-name suffix is required. When a page itself is interactive, `page.tsx` carries the directive.
+A file starts with `'use client'` if and only if it is named `*.client.ts` or `*.client.tsx`. A file that uses a client React API (`useState`, `useEffect`, `useRef`, `useContext`, `createContext`, `useReducer`, event handlers that need state, ...) must therefore be a `.client` file. `page.tsx` and `layout.tsx` are never client components: put the interactive part in a `.client.tsx` file and render it from the page.
 
-Why: the directive is the framework's own boundary marker, so there is one mechanism and nothing to keep in sync with file names.
+Why: the reader knows where a file runs without opening it, and a route entry can never silently turn a whole subtree into client code.
 
 ```tsx
-// Correct: src/components/counter.tsx
+// Correct: src/components/counter.client.tsx
 'use client'
 import { useState } from 'react'
 export function Counter() {
@@ -53,10 +60,10 @@ export function Counter() {
 ```
 
 ```tsx
-// Correct: src/app/settings/page.tsx, an interactive page
-'use client'
-// Incorrect: src/components/counter.tsx using useState without 'use client'
-// Incorrect: a wrapper file created only to keep 'use client' out of page.tsx
+// Incorrect: src/app/dashboard/page.tsx
+'use client' // page.tsx is not a .client file
+// Incorrect: src/components/counter.tsx using useState without the .client suffix
+// Incorrect: src/components/label.client.tsx without 'use client'
 ```
 
 ### 2. `.server` files are server-only
@@ -80,37 +87,40 @@ export async function AccountMenu() {
 import { getSession } from '@/features/auth/session.server'
 ```
 
-### 3. A provider waits for its data before rendering `children`
+### 3. A client component that takes `children` always renders them
 
-A provider that depends on data loaded in the browser renders nothing until that data is ready: `if (!ready) return null`. Children are rendered only once the provider can hand them a complete value, so they never see an incomplete state.
+Every return path of a client component with a `children` prop renders `children`. No `if (!ready) return null`, no skeleton in place of children, no waiting for a client-side fetch before showing them. If rendering depends on data, decide on the server: an async server component or layout reads the data and passes it down as props (for example as the initial value of a context provider).
 
-Why: consumers read the context without null checks, and no UI flashes with default values that are replaced a moment later.
+Why: a gate in a client wrapper blanks the server-rendered HTML of everything below it.
 
 ```tsx
-// Correct: session-provider.tsx
+// Correct: layout.tsx (server) decides, the provider only provides
+export default async function BillingLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession()
+  if (!session.isAdmin) return <p>Admins only</p>
+  return <SessionProvider session={session}>{children}</SessionProvider>
+}
+```
+
+```tsx
+// Incorrect: session-provider.client.tsx
 const [session, setSession] = useState(null)
 useEffect(() => { fetch('/api/session').then(/* ... */) }, [])
 if (!session) return null
 return <SessionContext value={session}>{children}</SessionContext>
 ```
 
-```tsx
-// Incorrect: session-provider.tsx renders children before the data is there
-const [session, setSession] = useState(null)
-useEffect(() => { fetch('/api/session').then(/* ... */) }, [])
-return <SessionContext value={session ?? EMPTY_SESSION}>{children}</SessionContext>
-```
+### 4. `_content/` is private to its route
 
-### 4. `_content/` holds a route's components
+Files under `src/app/<route>/_content/` are imported only from inside `src/app/<route>/`. When a second route needs the same code, move it first: to `src/features/<domain>/` if it knows about a domain, to `src/components/` if it is domain-less UI. Then both routes import the shared file.
 
-Files under `src/app/<route>/_content/` are the components of that route. When another route needs the same component, it imports it from that `_content/` folder rather than duplicating it.
-
-Why: there is one implementation, owned by the route that introduced it, and copies drift apart.
+Why: a route can be changed or deleted without breaking another route.
 
 ```tsx
 // Correct: src/app/billing/_content/billing-content.tsx
+import { UsageChart } from '@/features/usage/components/usage-chart'
+// Incorrect
 import { UsageChart } from '@/app/usage/_content/usage-chart'
-// Incorrect: a second copy at src/app/billing/_content/usage-chart.tsx
 ```
 
 ### 5. Imports follow the layer direction
@@ -175,18 +185,17 @@ export default function PageHeader() { /* ... */ }
 
 ## Where does a new file go?
 
-1. Is it a route entry, layout or route handler? -> `src/app/<route>/` with the Next reserved name.
-2. Is it a component of a route? -> `src/app/<route>/_content/<descriptive-name>.tsx`.
-3. Does another route need it too?
-   - It is a route component -> it stays in the `_content/` of the route that owns it, and the other route imports it from there.
-   - It is domain logic not tied to a route (auth, deployment, billing, ...) -> `src/features/<domain>/` (`components/`, `hooks/` or a file at the domain root).
+1. Is it a route entry, layout or route handler? -> `src/app/<route>/` with the Next reserved name. It stays a server file.
+2. Is it used by exactly one route? -> `src/app/<route>/_content/<descriptive-name>.tsx`.
+3. Is it used by more than one route, or about to be?
+   - It knows about a domain (auth, deployment, billing, ...) -> `src/features/<domain>/` (`components/`, `hooks/` or a file at the domain root).
    - It is UI with no domain knowledge -> `src/components/`.
    - It is a domain-less hook, store or utility -> `src/hooks/`, `src/stores/`, `src/libs/`.
 4. Does it fetch or read data? -> `src/endpoints/<name>.server.ts` with `import 'server-only'`.
-5. Then decide where it runs:
-   - Uses a client React API or browser API -> `'use client'` at the top of the file, including `page.tsx` when the page is interactive.
+5. Then pick the suffix:
+   - Uses a client React API or browser API -> `.client.tsx` / `.client.ts` with `'use client'`.
    - Must never reach the browser -> `.server.ts` with `import 'server-only'`.
-   - Otherwise nothing to add.
-6. Does a client file need server data? -> a server component reads it and passes it as a prop. Never import the `.server` file from the client file. If the data is only available in the browser, a provider loads it and renders `children` once it is ready.
+   - Otherwise no suffix.
+6. Does a client file need server data? -> a server component reads it and passes it as a prop. Never import the `.server` file from the client file, and never fetch it on the client before rendering `children`.
 
 Before finishing, check each new or changed file against rules 1 to 8, then run `pnpm lint` and `pnpm build`.

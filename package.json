@@ -1,14 +1,30 @@
 {
   "name": "lint-base-verification-example",
   "private": true,
-  "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
     "test": "node --test eslint-rules/*.test.mjs",
-    "lint:fixtures": "node scripts/oracle-lint.mjs eslint-rules/fixtures/violations",
+    "lint:violations": "node scripts/lint-violations.mjs",
     "bench": "node scripts/bench-lint.mjs"
   },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.76.0"
   }

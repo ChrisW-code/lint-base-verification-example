@@ -1,49 +1,57 @@
 # lint-base-verification-example
 
-給 coding agent 的架構規則，寫在 markdown 好，還是寫成 lint rule 好？這個 repo 用同一個 Next.js 16 app、同一組規則、同一批任務做對照實驗。
+給 coding agent 的架構規則，不寫成一條一條的 markdown，改寫成 lint rule。這個 repo 是一個 Next.js 16 app，示範同一組規則用 ESLint 就能要求到，而且規則會被執行、不會默默過期。
 
-結論：文件完整又是最新版時，兩者正確性一樣，lint 略貴。文件過期時，只靠 markdown 的 agent 會照舊文件寫出違規的程式，加上 lint 的大多會被拉回來。
+- [AGENTS.md](AGENTS.md) 只有 201 字，只寫意圖。
+- 原本要寫成文字的 8 條規則（[docs/rules-as-markdown.md](docs/rules-as-markdown.md)，1,142 字）由 [eslint-rules/](eslint-rules/) 的六條規則強制。
+- 每條錯誤訊息都寫明怎麼修，agent 讀訊息就能改對。
 
-| 組別 | 規則放哪裡 | 有違規的 run | 首屏 HTML 正確 |
-| --- | --- | --- | --- |
-| `md` | 完整的 `AGENTS.md` | 0/9 | 9/9 |
-| `lint` | 六條 ESLint rule | 0/9 | 9/9 |
-| `none` | 沒有規則 | 5/9 | 9/9 |
-| `md-stale` | 過期的 `AGENTS.md` | 6/9 | 6/9 |
-| `lint-stale` | 過期的 `AGENTS.md` + ESLint rule | 1/9 | 8/9 |
+## 看 lint 作用
 
-## 從哪裡開始看
+```bash
+pnpm install
+pnpm lint              # 這個 app 本身：0 個 error
+pnpm lint:violations   # examples/violations 的違規樣本：15 個 error，六條規則都會出現
+pnpm test              # 六條規則的 123 個測試
+```
 
-1. [docs/lint-base-verification.md](docs/lint-base-verification.md)：完整文章。只有五分鐘就讀第 1 節「一頁結論」。
-2. [experiment/md/AGENTS.md](experiment/md/AGENTS.md) 對照 [experiment/lint/AGENTS.md](experiment/lint/AGENTS.md)：同一組規則的兩種寫法，差異一眼可見。
-3. [eslint-rules/](eslint-rules/)：六條規則的實作，每條旁邊是它的測試。
-4. [results/](results/)：想查某個數字或看 agent 實際寫了什麼，每個 run 都有一份 diff。
-5. [docs/reproduce.md](docs/reproduce.md)：要自己重跑時才需要。
+自己動手試：在 `src/app/dashboard/page.tsx` 第一行加上 `'use client'`，再跑 `pnpm lint`。
+
+```
+src/app/dashboard/page.tsx
+  1:1  error  'page.tsx' has the 'use client' directive but is not named *.client.ts(x).
+              Rename it to 'page.client.tsx' and update its importers. page.tsx / layout.tsx
+              can never be client files: keep them as server components and move the
+              interactive part into a separate *.client.tsx file that they render
+              arch/client-suffix-directive
+```
+
+用 agent 試：在這個資料夾開 Claude Code，貼上 [examples/agent-tasks/](examples/agent-tasks/) 的任一題。agent 每次編輯檔案後，[.claude/hooks/lint-edited-file.mjs](.claude/hooks/lint-edited-file.mjs) 會 lint 那個檔案，有 error 就把訊息回給 agent。
+
+## 六條規則
+
+| rule | 要求 |
+| --- | --- |
+| `arch/client-suffix-directive` | `'use client'` 與 `.client` 檔名一一對應；`page.tsx`、`layout.tsx` 不是 client |
+| `arch/server-only-marker` | `.server` 檔必須 `import 'server-only'` |
+| `arch/import-boundaries` | client 不 import `.server`；`_content` 只屬於自己的 route；layer 方向；不用 `../../` |
+| `arch/no-children-gate` | 收 `children` 的 client 元件每條 return 路徑都渲染它（擋 `if (!ready) return null`） |
+| `arch/file-naming` | 檔名 kebab-case，`_content/` 不放 `index` |
+| `arch/no-default-export` | Next 保留檔與 config 以外只用 named export |
 
 ## 目錄
 
 ```
-docs/           文章與重跑步驟
-eslint-rules/   六條自訂 ESLint rule、測試、違規樣本（fixtures/）
-experiment/     實驗的輸入
-  base/           所有組共用的 Next.js app，起點零違規
-  md/             對照組：規則寫在 AGENTS.md
-  lint/           實驗組：規則寫成 ESLint rule
-  exp2/           實驗二追加的三組：none、md-stale、lint-stale
-  tasks/          三題任務 prompt，所有組用同一份
-scripts/        組裝各組、跑 agent、評分、量 lint 時間
-results/        實驗的輸出
-  exp1/           md、lint 的 18 個 run（results.json + runs/*.diff）
-  exp2/           none、md-stale、lint-stale 的 27 個 run
-  bench.json      lint 耗時
+src/                 Next.js app，零違規
+eslint.config.mjs    基本規則 + 六條 arch/* 規則
+eslint-rules/        六條規則的實作，每條旁邊是它的測試
+examples/
+  violations/        每條規則的違規樣本
+  agent-tasks/       三題會誘發違規的任務 prompt
+.claude/             編輯後 lint 該檔的 hook
+AGENTS.md            給 agent 的意圖（201 字）
+docs/                文章、規則的 markdown 版本、lint 耗時資料
+scripts/             lint:violations 與 bench
 ```
 
-## 快速驗證
-
-不花 token，約一分鐘：
-
-```bash
-pnpm install
-pnpm test            # 六條規則的 123 個測試
-pnpm lint:fixtures   # 違規樣本，預期 15 個 error
-```
+完整說明與導入建議在 [docs/lint-base-verification.md](docs/lint-base-verification.md)。

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -11,8 +11,6 @@ import { archRules, plugin } from '../eslint-rules/index.mjs'
 
 const RUNS = 5
 const REAL_LABEL = 'production Next.js app (private)'
-const HOOK_PATH = '.claude/hooks/lint-edited-file.mjs'
-const TOY_CLEAN_FILE = 'src/components/page-header.tsx'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const scriptPath = path.join(repoRoot, 'scripts/bench-lint.mjs')
@@ -38,7 +36,7 @@ function lint(cwd, overrideConfig, patternList, stats = false) {
 }
 
 const {
-  values: { out: outPath = path.join(repoRoot, 'results/bench.json'), single: singleFile },
+  values: { out: outPath = path.join(repoRoot, 'docs/bench.json'), single: singleFile },
   positionals: [realDirArg],
 } = parseArgs({ options: { out: { type: 'string' }, single: { type: 'string' } }, allowPositionals: true })
 const realDir = realDirArg && path.resolve(realDirArg)
@@ -73,20 +71,6 @@ async function measure(label, run) {
 function exec(command, args, options) {
   const result = spawnSync(command, args, { encoding: 'utf8', ...options })
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} exited ${result.status}\n${result.stdout}${result.stderr}`)
-}
-
-function assemble(scratchDir, group) {
-  const groupDir = path.join(scratchDir, group)
-  exec(process.execPath, [path.join(repoRoot, 'scripts/assemble.mjs'), group, groupDir])
-  return groupDir
-}
-
-function runHook(groupDir) {
-  exec(process.execPath, [path.join(groupDir, HOOK_PATH)], {
-    cwd: groupDir,
-    env: { ...process.env, CLAUDE_PROJECT_DIR: groupDir },
-    input: JSON.stringify({ cwd: groupDir, tool_input: { file_path: path.join(groupDir, TOY_CLEAN_FILE) } }),
-  })
 }
 
 async function measureReal() {
@@ -139,33 +123,21 @@ async function measureReal() {
   }
 }
 
-const scratchDir = mkdtempSync(path.join(os.tmpdir(), 'bench-lint-'))
-
-try {
-  const mdDir = assemble(scratchDir, 'md')
-  const archDir = assemble(scratchDir, 'lint')
-
-  const toy = {
-    lintMd: await measure('toy pnpm lint (md)', () => exec('pnpm', ['lint'], { cwd: mdDir })),
-    lintArch: await measure('toy pnpm lint (arch)', () => exec('pnpm', ['lint'], { cwd: archDir })),
-    hookMd: await measure('toy hook (md)', () => runHook(mdDir)),
-    hookArch: await measure('toy hook (arch)', () => runHook(archDir)),
-  }
-
-  const bench = {
-    machine: {
-      cpu: os.cpus()[0].model,
-      cores: os.cpus().length,
-      node: process.version,
-      eslint: ESLint.version,
-      date: new Date().toISOString().slice(0, 10),
-    },
-    toy,
-    real: realDir ? await measureReal() : null,
-  }
-
-  mkdirSync(path.dirname(outPath), { recursive: true })
-  writeFileSync(outPath, `${JSON.stringify(bench, null, 2)}\n`)
-} finally {
-  rmSync(scratchDir, { recursive: true, force: true })
+if (!realDir) {
+  process.stderr.write('usage: pnpm bench <app directory containing src/> [--out <file>]\n')
+  process.exit(1)
 }
+
+const bench = {
+  machine: {
+    cpu: os.cpus()[0].model,
+    cores: os.cpus().length,
+    node: process.version,
+    eslint: ESLint.version,
+    date: new Date().toISOString().slice(0, 10),
+  },
+  real: await measureReal(),
+}
+
+mkdirSync(path.dirname(outPath), { recursive: true })
+writeFileSync(outPath, `${JSON.stringify(bench, null, 2)}\n`)
