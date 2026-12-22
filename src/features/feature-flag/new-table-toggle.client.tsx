@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation'
 
+import { useIsNewTableEnabled } from './flag-context.client'
 import { NEW_TABLE_COOKIE } from './flag-cookie'
 
-export function NewTableToggle({ isEnabled }: { isEnabled: boolean }) {
+export function NewTableToggle() {
+  const isEnabled = useIsNewTableEnabled()
   const router = useRouter()
 
   const toggle = () => {

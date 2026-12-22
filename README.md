@@ -10,13 +10,13 @@
 
 app 有兩個頁面，都要顯示同一個放在 cookie 裡的 feature flag override：
 
-- `/deployment` 照規則寫：cookie 在伺服器讀（`flag-override.server.ts`），結果當 props 傳下去。
-- `/inference` 故意寫錯七個地方，每一處都用 `eslint-disable` 壓住，所以 `pnpm lint` 是綠的。
+- `/deployment` 照規則寫：`flag-provider.server.tsx` 這個 server provider 在伺服器讀 cookie，再透過 context 傳給 client 元件。
+- `/inference` 這條路徑故意寫錯六個地方，每一處都用 `eslint-disable` 壓住，所以 `pnpm lint` 是綠的。
 
 ```bash
 pnpm install
 pnpm lint        # 0 個 error
-pnpm lint:demo   # 無視所有 eslint-disable：9 個 error，八條規則都出現
+pnpm lint:demo   # 無視所有 eslint-disable：8 個 error，七條規則出現（第八條 `server-only-marker` 見下面的 server provider）
 ```
 
 要一條一條看，就刪掉對應的那行 `eslint-disable` 註解（搜尋 `demo`），再跑 `pnpm lint`：
@@ -26,11 +26,21 @@ pnpm lint:demo   # 無視所有 eslint-disable：9 個 error，八條規則都�
 | 1 | `src/app/inference/page.tsx` | `arch/client-suffix-directive` | `page.tsx` 加了 `'use client'` |
 | 2 | `src/app/inference/page.tsx` | `arch/import-boundaries` | import 另一個 route 的 `_content` |
 | 3 | `src/features/feature-flag/flag-gate.client.tsx` | `arch/no-children-gate` | cookie 讀到之前 `return null` |
-| 4 | `src/components/RegionBadge.tsx` | `arch/file-naming` | 檔名不是 kebab-case |
-| 5 | `src/components/RegionBadge.tsx` | `arch/no-default-export` | 用了 default export |
-| 6 | `src/endpoints/region.server.ts` | `arch/server-only-marker` | `.server` 檔沒有 `import 'server-only'` |
+| 4 | `src/components/BetaBadge.tsx` | `arch/file-naming` | 檔名不是 kebab-case |
+| 5 | `src/components/BetaBadge.tsx` | `arch/no-default-export` | 用了 default export |
 | 7 | `src/features/feature-flag/cookie-sync.ts` | `arch/runtime-api-suffix` | 沒有後綴的檔案用了 `document.cookie` |
 | 8 | `src/features/snow/snow-sim.hot.ts` | `arch/no-alloc-in-hot` | 每幀執行的函式裡建了一個陣列 |
+
+### 在 server provider 上動手試
+
+`src/features/feature-flag/flag-provider.server.tsx` 是寫對的版本，沒有任何 `eslint-disable`。對它做下面任何一件事，`pnpm lint` 都會報錯：
+
+| 動作 | rule | lint 說什麼 |
+| --- | --- | --- |
+| 刪掉第一行的 `import 'server-only'` | `arch/server-only-marker` | `.server` 檔必須有這個 import |
+| 在裡面讀 `document.cookie` | `arch/runtime-api-suffix` | `document` 只存在於瀏覽器，改用 `cookies()` |
+| 在裡面 import `useState` | `arch/client-suffix-directive` | 這個 API 只能用在 `.client` 檔 |
+| 從 `flag-context.client.tsx` import 它 | `arch/import-boundaries` | client 檔不能 import server 模組 |
 
 ### demo 7 和 3：沒決定這個 domain 在哪裡跑
 
@@ -66,10 +76,10 @@ src/
   app/deployment/        照規則寫的頁面
   app/inference/         故意寫錯的頁面（demo 1、2）
   app/page.tsx           首頁
-  features/feature-flag/ 同一個 cookie override 的兩種寫法（demo 3、7）
+  features/feature-flag/ 同一個 cookie override 的兩種寫法：server provider，以及 demo 3、7
   features/snow/         首頁的鏟雪遊戲（demo 8）
-  components/            page-header、RegionBadge（demo 4、5）
-  endpoints/             deployment.server、region.server（demo 6）
+  components/            page-header、BetaBadge（demo 4、5）
+  endpoints/             deployment.server
 eslint.config.mjs        基本規則 + 八條 arch/* 規則
 eslint-rules/            八條規則的實作，每條旁邊是它的測試（pnpm test）
 .claude/                 編輯後 lint 該檔的 hook

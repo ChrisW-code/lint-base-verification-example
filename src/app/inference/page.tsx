@@ -6,7 +6,7 @@ import { useState } from 'react'
 // eslint-disable-next-line arch/import-boundaries -- demo 2: delete this line
 import { StatusFilter } from '@/app/deployment/_content/status-filter.client'
 import { PageHeader } from '@/components/page-header'
-import RegionBadge from '@/components/RegionBadge'
+import BetaBadge from '@/components/BetaBadge'
 import { FlagGate } from '@/features/feature-flag/flag-gate.client'
 
 export default function InferencePage() {
@@ -15,7 +15,7 @@ export default function InferencePage() {
   return (
     <FlagGate>
       <PageHeader title="Inference" />
-      <RegionBadge />
+      <BetaBadge />
       <p>
         <button onClick={() => setRequestCount(requestCount + 1)}>Send request</button> Sent: {requestCount}
       </p>

@@ -6,7 +6,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 ## 1. 一頁結論
 
 - **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了八處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 9 個 error，八條規則都出現，每條訊息寫明怎麼修。
+- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 8 個 error，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
@@ -52,7 +52,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 - 瀏覽器接手後才讀到，於是有人把讀取往前搬到 render 階段，連帶把寫 cookie、訂閱 store 這些副作用也搬了進去。
 - 伺服器與瀏覽器各自在不同時機更新，兩邊看到的值對不上。
 
-`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須叫 `*.client.*`，而 `.client` 檔不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法。
+`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須叫 `*.client.*`，而 `.client` 檔不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法：`flag-provider.server.tsx` 在伺服器讀 cookie 並透過 context 往下傳；`cookie-sync.ts` 加 `flag-gate.client.tsx` 是沒有決定執行環境的版本。
 
 ### 第八條：`.hot` 檔
 
@@ -87,7 +87,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-app 裡故意寫錯八個地方（七個在 `/inference` 頁，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 9 個 error。節錄：
+app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 8 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document` 或 `useState`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
 src/app/inference/page.tsx
@@ -282,7 +282,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 ```bash
 pnpm install
 pnpm lint              # 0 個 error
-pnpm lint:demo         # 無視 eslint-disable，9 個 error
+pnpm lint:demo         # 無視 eslint-disable，8 個 error
 pnpm test              # 159 個測試（規則 152 個，雪景的純函式 7 個）
 pnpm build
 pnpm bench <app 目錄>   # 量規則在另一個 app 上的耗時與現況違規數
