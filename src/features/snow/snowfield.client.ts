@@ -33,6 +33,7 @@ const SNOWBALL_FORM_MASS = 48
 const MAX_THROW_SPEED = 14
 const THROW_HOLD_STILL_MS = 100
 const SHOVEL_CURSOR = 'url(/snow-shovel.png) 9 37, grabbing'
+const NOT_SHOVELABLE = '.snow-stage, .snow-toolbar, section, a, button, input, label'
 
 export interface SnowfieldController {
   setFallSpeed: (fallSpeed: number) => void
@@ -178,14 +179,14 @@ export function startSnowfield(
     rollOver(state, ball, fromX, state.ballX[ball])
   }
 
-  const grabSnowball = (ball: number, clientX: number, clientY: number) => {
+  const grabSnowball = (ball: number, clientX: number, clientY: number, cursor: string) => {
     state.heldBall = ball
     throwVx = 0
     throwVy = 0
     lastDragX = clientX
     lastDragY = clientY
     lastDragAt = performance.now()
-    setStageCursor('grabbing')
+    setStageCursor(cursor)
     dragSnowball(ball, clientX, clientY)
   }
 
@@ -234,8 +235,8 @@ export function startSnowfield(
     const ball = addSnowball(state, x, sweptMass)
     sweptMass = 0
     if (ball < 0) return
-    stopShoveling()
-    grabSnowball(ball, pointerX, pointerY)
+    isShoveling = false
+    grabSnowball(ball, pointerX, pointerY, SHOVEL_CURSOR)
   }
 
   const placeHandles = () => {
@@ -296,8 +297,7 @@ export function startSnowfield(
 
   const startShoveling = (event: PointerEvent) => {
     if (event.button !== 0 || state.heldBall >= 0) return
-    if (event.target instanceof Node && stage.contains(event.target)) return
-    if (!isNearPile(event.clientX, event.clientY)) return
+    if (!(event.target instanceof Element) || event.target.closest(NOT_SHOVELABLE)) return
     event.preventDefault()
     isShoveling = true
     previousSweepX = -1
@@ -312,7 +312,7 @@ export function startSnowfield(
   ballHandles.forEach((handle, ball) => {
     handle.addEventListener('pointerdown', (event) => {
       event.preventDefault()
-      grabSnowball(ball, event.clientX, event.clientY)
+      grabSnowball(ball, event.clientX, event.clientY, 'grabbing')
     })
   })
   snowmanHandles.forEach((handle, snowman) => {
