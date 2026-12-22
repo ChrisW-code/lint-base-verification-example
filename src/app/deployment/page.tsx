@@ -1,5 +1,15 @@
-import { DeploymentContent } from './_content/deployment-content'
+import { PageHeader } from '@/components/page-header'
+import { getDeploymentList } from '@/endpoints/deployment.server'
 
-export default function DeploymentPage() {
-  return <DeploymentContent />
+import { StatusFilter } from './_content/status-filter.client'
+
+export default async function DeploymentPage() {
+  const deploymentList = await getDeploymentList()
+
+  return (
+    <>
+      <PageHeader title="Deployment" />
+      <StatusFilter deploymentList={deploymentList} />
+    </>
+  )
 }

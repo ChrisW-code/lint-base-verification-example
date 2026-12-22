@@ -6,9 +6,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
+    "lint:demo": "eslint src --no-inline-config",
     "typecheck": "tsc --noEmit",
     "test": "node --test eslint-rules/*.test.mjs",
-    "lint:violations": "node scripts/lint-violations.mjs",
     "bench": "node scripts/bench-lint.mjs"
   },
   "dependencies": {

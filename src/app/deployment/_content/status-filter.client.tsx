@@ -2,24 +2,25 @@
 
 import { useState } from 'react'
 
-const STATUS_OPTION_LIST = ['all', 'running', 'stopped']
+import type { Deployment } from '@/endpoints/deployment.server'
 
-export function StatusFilter() {
-  const [status, setStatus] = useState('all')
+export function StatusFilter({ deploymentList }: { deploymentList: Deployment[] }) {
+  const [isRunningOnly, setIsRunningOnly] = useState(false)
+  const visibleList = isRunningOnly ? deploymentList.filter(({ status }) => status === 'running') : deploymentList
 
   return (
-    <p>
+    <>
       <label>
-        Status{' '}
-        <select value={status} onChange={(event) => setStatus(event.target.value)}>
-          {STATUS_OPTION_LIST.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </label>{' '}
-      <span>Selected: {status}</span>
-    </p>
+        <input type="checkbox" checked={isRunningOnly} onChange={(event) => setIsRunningOnly(event.target.checked)} />{' '}
+        Running only
+      </label>
+      <ul>
+        {visibleList.map(({ id, name, status }) => (
+          <li key={id}>
+            {name} ({status})
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

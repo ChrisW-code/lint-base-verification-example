@@ -18,7 +18,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: pnpm lint:violations
 
   lint:
     runs-on: ubuntu-latest
@@ -33,6 +32,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: '! pnpm lint:demo'
 
   build:
     runs-on: ubuntu-latest

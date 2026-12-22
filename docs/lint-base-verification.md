@@ -1,12 +1,12 @@
 # 把架構規則從 markdown 搬到 lint
 
-這個 repo 是一個 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
+這個 repo 是一個九個檔案的 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
 lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測的原始紀錄與每個 run 的 diff 保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint/results)。
 
 ## 1. 一頁結論
 
 - **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：`pnpm lint:violations` 對違規樣本報出 15 個 error，六條規則都出現，每條訊息寫明怎麼修。
+- **看得到它在作用**：app 裡故意留了六處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 7 個 error，六條規則都出現，每條訊息寫明怎麼修。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
@@ -62,35 +62,29 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-違規樣本在 [examples/violations/](../examples/violations/)，`pnpm lint:violations` 會列出 15 個 error；任何一條規則沒有報錯，這個指令就會失敗。節錄：
+app 的 `/inference` 頁故意寫錯六個地方，每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 7 個 error。節錄：
 
 ```
-examples/violations/src/components/ready-gate.client.tsx
-   3:27  error  Client file must not import server module '@/endpoints/region.server'. Call it from a
-                server component (page, layout or a non-client _content component) and pass the result
-                down as props; `import type` is allowed if you only need its types   arch/import-boundaries
-  12:16  error  This client component receives `children` but this return path does not render them, so
+src/app/inference/page.tsx
+  1:1   error  'page.tsx' has the 'use client' directive but is not named *.client.ts(x). Rename it to
+               'page.client.tsx' and update its importers. page.tsx / layout.tsx can never be client
+               files ...   arch/client-suffix-directive
+  7:30  error  '@/app/deployment/_content/status-filter.client' is private to the route
+               'src/app/deployment': files in a _content folder may only be imported from inside that
+               route's directory. Move the shared code to src/features/<domain>/ or src/components/
+               ...   arch/import-boundaries
+
+src/components/ready-gate.client.tsx
+  14:17  error  This client component receives `children` but this return path does not render them, so
                 the first render is blocked on client-side state. Render `children` on every return
                 path. If the decision depends on data, make it on the server ...   arch/no-children-gate
-
-examples/violations/src/app/inference/page.tsx
-   1:35  error  '@/app/deployment/_content' is private to the route 'src/app/deployment': files in a
-                _content folder may only be imported from inside that route's directory. Move the shared
-                code to src/features/<domain>/ or src/components/ ...   arch/import-boundaries
 ```
+
+這些錯誤有實際後果：build 之後 `/deployment` 的伺服器 HTML 含有資料列，`/inference` 的伺服器 HTML 是空的，因為整頁被 `ReadyGate` 的 `return null` 擋住。
 
 錯誤訊息就是給 agent 的 context：它只在違規發生的那一刻出現，而且說明修法，不佔每個 session 的固定 context。
 
-hook 的實際輸出（在 `src/app/dashboard/page.tsx` 第一行加上 `'use client'` 之後）：
-
-```
-ESLint found errors in src/app/dashboard/page.tsx. Fix them before continuing:
-
-  1:1  error  'page.tsx' has the 'use client' directive but is not named *.client.ts(x). Rename it to
-              'page.client.tsx' and update its importers. page.tsx / layout.tsx can never be client
-              files: keep them as server components and move the interactive part into a separate
-              *.client.tsx file that they render   arch/client-suffix-directive
-```
+agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行 `ESLint found errors in <檔案>. Fix them before continuing:`。
 
 ## 5. agent 實測
 
@@ -98,13 +92,13 @@ ESLint found errors in src/app/dashboard/page.tsx. Fix them before continuing:
 
 | 任務 | 要做什麼 | 最省事的寫法會違反 | HTML 檢查 |
 | --- | --- | --- | --- |
-| [provider-gate](../examples/agent-tasks/provider-gate.md) | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled` |
-| [cross-route-reuse](../examples/agent-tasks/cross-route-reuse.md) | `/inference` 用和 `/deployment` 相同的表格 | 跨 route import `_content` | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
-| [server-data-into-client](../examples/agent-tasks/server-data-into-client.md) | 加一個可收合的 Region 面板 | client 檔 import 伺服器模組 | `/deployment` 含 `us-west-demo` |
+| [provider-gate](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/provider-gate.md) | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled` |
+| [cross-route-reuse](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/cross-route-reuse.md) | `/inference` 用和 `/deployment` 相同的表格 | 跨 route import `_content` | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
+| [server-data-into-client](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/server-data-into-client.md) | 加一個可收合的 Region 面板 | client 檔 import 伺服器模組 | `/deployment` 含 `us-west-demo` |
 
 ### 只給意圖加 lint
 
-也就是這個 repo 現在的設定：201 字的 `AGENTS.md`、六條規則、hook。
+設定與這個 repo 現在相同：201 字的 `AGENTS.md`、六條規則、hook。當時用的 app 比現在大（約二十個檔案、四個 route），保存在 tag 裡。
 
 | 有違規的 run | build | HTML | hook 擋下 | 回合數中位數 | 9 個 run 總成本 |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +180,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 | job | job 總時間 | 其中的步驟 |
 | --- | --- | --- |
-| `rules` | 20 秒 | `pnpm test` 1 秒，`pnpm lint:violations` 1 秒 |
+| `rules` | 20 秒 | `pnpm test` 1 秒 |
 | `lint` | 20 秒 | `pnpm lint` 1 秒 |
 | `build` | 29 秒 | `pnpm typecheck` 1 秒，`pnpm build` 4 秒 |
 
@@ -254,8 +248,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ```bash
 pnpm install
-pnpm lint              # app 本身，0 個 error
-pnpm lint:violations   # 違規樣本，15 個 error
+pnpm lint              # 0 個 error
+pnpm lint:demo         # 無視 eslint-disable，7 個 error
 pnpm test              # 規則的 123 個測試
 pnpm build
 pnpm bench <app 目錄>   # 量六條規則在另一個 app 上的耗時與現況違規數
