@@ -39,6 +39,7 @@ export interface SnowfieldController {
   setFallSpeed: (fallSpeed: number) => void
   reset: () => void
   stop: () => void
+  takeFrameCost: () => { averageMs: number; maxMs: number }
 }
 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
@@ -119,6 +120,9 @@ export function startSnowfield(
   let lastDragAt = 0
   let lastFrameAt = performance.now()
   let animationFrame = 0
+  let frameCostTotal = 0
+  let frameCostMax = 0
+  let frameCostCount = 0
 
   const seedPile = (from: number) => {
     for (let x = from; x < state.pile.length; x++) state.pile[x] = initialPileHeight(x, maxPileHeight)
@@ -162,6 +166,7 @@ export function startSnowfield(
   const setStageCursor = (cursor: string) => {
     stage.style.pointerEvents = cursor ? 'auto' : ''
     stage.style.cursor = cursor
+    stage.classList.toggle('is-dragging', cursor !== '')
   }
 
   const dragSnowball = (ball: number, clientX: number, clientY: number) => {
@@ -283,6 +288,10 @@ export function startSnowfield(
       if (state.heldBall >= 0 && state.ballAlive[state.heldBall] === 0) releaseSnowball()
       drawSnow(context, state)
       placeHandles()
+      const frameCost = performance.now() - now
+      frameCostTotal += frameCost
+      frameCostMax = Math.max(frameCostMax, frameCost)
+      frameCostCount += 1
     }
     animationFrame = requestAnimationFrame(runFrame)
   }
@@ -343,6 +352,13 @@ export function startSnowfield(
       previousSweepX = -1
       seedPile(0)
       scatterFlakes()
+    },
+    takeFrameCost: () => {
+      const cost = { averageMs: frameCostCount > 0 ? frameCostTotal / frameCostCount : 0, maxMs: frameCostMax }
+      frameCostTotal = 0
+      frameCostMax = 0
+      frameCostCount = 0
+      return cost
     },
     stop: () => {
       cancelAnimationFrame(animationFrame)

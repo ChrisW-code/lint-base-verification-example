@@ -124,6 +124,11 @@ code {
   cursor: grabbing;
 }
 
+.snow-stage.is-dragging .snowball-handle,
+.snow-stage.is-dragging .snowman-handle {
+  cursor: inherit;
+}
+
 .snow-stage {
   user-select: none;
 }
@@ -136,40 +141,61 @@ code {
   pointer-events: auto;
 }
 
-.snow-toolbar {
+.snow-panel {
   position: fixed;
   top: 16px;
   right: 16px;
+  z-index: 1;
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 12px;
+  flex-direction: column;
+  gap: 8px;
+  width: 200px;
+  font-size: 13px;
+}
+
+.snow-toolbar,
+.perf-monitor {
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgb(11 18 32 / 0.85);
-  font-size: 14px;
+}
+
+.snow-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .snow-toolbar label {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
 }
 
 .snow-toolbar input {
-  width: 120px;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
 }
 
 .snow-toolbar output {
-  min-width: 4ch;
   color: var(--muted);
   font-family: ui-monospace, monospace;
 }
 
+.snow-toolbar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .snow-toolbar button {
-  padding: 4px 12px;
+  flex: 1;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: rgb(255 255 255 / 0.08);
@@ -182,4 +208,27 @@ code {
 .snow-toolbar button:hover {
   border-color: var(--accent);
   background: rgb(255 255 255 / 0.16);
+}
+
+.snow-toolbar button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.perf-monitor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 0;
+  font: 12px/1.5 ui-monospace, monospace;
+}
+
+.perf-monitor dt {
+  color: var(--muted);
+}
+
+.perf-monitor dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
