@@ -182,7 +182,16 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ### CI 時間
 
-CI_TIMES
+[ci.yml](../.github/workflows/ci.yml)，GitHub-hosted ubuntu runner，一次執行的數字（解析度是整秒）：
+
+| job | job 總時間 | 其中的步驟 |
+| --- | --- | --- |
+| `rules` | 20 秒 | `pnpm test` 1 秒，`pnpm lint:violations` 1 秒 |
+| `lint` | 20 秒 | `pnpm lint` 1 秒 |
+| `build` | 29 秒 | `pnpm typecheck` 1 秒，`pnpm build` 4 秒 |
+
+- 這個規模下 job 時間幾乎都花在 checkout、setup、install，lint 本身只有 1 秒。
+- 有意義的時間證據是上表 2,484 檔 app 的本機量測。
 
 ### token
 
