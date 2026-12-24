@@ -4,7 +4,13 @@
 
 ## 意圖
 
-這段邏輯該在 server 跑，就讓它留在 server。常見的失誤是邏輯明明該在 server 做，卻寫進 client 元件，首屏 HTML 變成空的，server render 的好處就沒了。
+這段邏輯該在 server 跑，就讓它留在 server。
+
+舉一個例子：某個功能要不要顯示，可以由 server 覆寫（override）。理想的做法是 server 先打 API 確認要不要顯示，把畫面組好，再交給 client 呈現。
+
+沒做好的時候會變成這樣：這段判斷的路上混進了只有瀏覽器才有的東西，例如 `document` 或 `window`。server render 走到那裡拿不到值，甚至直接出錯，只好提早 return，等瀏覽器接手再畫。原本該在 server 組裝好的畫面就沒了，首屏 HTML 是空的。
+
+這個 repo 的範例把「打 API」換成「讀 cookie」，遇到的是同一個問題。
 
 ## 規則
 
