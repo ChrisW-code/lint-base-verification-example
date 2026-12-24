@@ -87,7 +87,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見 [README](../README.md#demo)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 8 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document` 或 `useState`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
+app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 8 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document` 或 `useState`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
 src/app/inference/page.tsx
