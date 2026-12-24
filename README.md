@@ -2,11 +2,11 @@
 
 用更正確的方式維護意圖
 
-| #   | example                         | 從哪個資料夾看起                                         | lint 在檢查什麼                              | 說明                                                                 |
-| --- | ------------------------------- | -------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- |
-| 1   | Server 和 client 的作用域       | [src/features/feature-flag/](src/features/feature-flag/) | `.server` / `.client` 檔的內容有沒有跑錯地方 | [docs/example-1-server-client.md](docs/example-1-server-client.md)   |
-| 2   | File structure                  | [src/app/](src/app/)                                     | route 的內部檔案有沒有被外部拿去用           | [docs/example-2-file-structure.md](docs/example-2-file-structure.md) |
-| 3   | 每幀執行的 code 不配置記憶體    | [src/features/snow/](src/features/snow/)                 | `.hot` 檔的函式裡有沒有建立新物件            | [docs/example-3-hot-path.md](docs/example-3-hot-path.md)             |
+| example | 說明 | 範例 code |
+| --- | --- | --- |
+| [Server 和 client 的作用域](docs/example-1-server-client.md) | `.server` / `.client` 檔的內容有沒有跑錯地方 | [example file](src/features/feature-flag/) |
+| [File structure](docs/example-2-file-structure.md) | route 的內部檔案有沒有被外部拿去用 | [example file](src/app/) |
+| [每幀執行的 code 不配置記憶體](docs/example-3-hot-path.md) | `.hot` 檔的函式裡有沒有建立新物件 | [example file](src/features/snow/) |
 
 每份說明都是同樣的四段：意圖、規則、看哪個檔、自己驗證一次。
 
