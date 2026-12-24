@@ -1,22 +1,14 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-
 import { useIsNewTableEnabled } from './flag-context.client'
-import { NEW_TABLE_COOKIE } from './flag-cookie'
+import { setNewTableOverride } from './set-new-table.server'
 
 export function NewTableToggle() {
   const isEnabled = useIsNewTableEnabled()
-  const router = useRouter()
-
-  const toggle = () => {
-    document.cookie = `${NEW_TABLE_COOKIE}=${isEnabled ? '0' : '1'}; path=/`
-    router.refresh()
-  }
 
   return (
     <p>
-      New table: {isEnabled ? 'on' : 'off'} <button onClick={toggle}>Toggle</button>
+      New table: {isEnabled ? 'on' : 'off'} <button onClick={() => setNewTableOverride(!isEnabled)}>Toggle</button>
     </p>
   )
 }

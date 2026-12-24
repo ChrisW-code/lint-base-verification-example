@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 
 const CLIENT_FILE = /\.client\.tsx?$/
@@ -27,6 +28,21 @@ function resolveSpecifier(specifier, importerPath) {
   return undefined
 }
 
+const LEADING_COMMENTS = /^(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*/
+
+function isServerActionFile(root, target) {
+  for (const candidate of [target, `${target}.ts`, `${target}.tsx`]) {
+    let source
+    try {
+      source = fs.readFileSync(path.join(root, candidate), 'utf8')
+    } catch {
+      continue
+    }
+    return /^['"]use server['"]/.test(source.replace(LEADING_COMMENTS, ''))
+  }
+  return false
+}
+
 function layerOf(srcPath) {
   return srcPath.split('/')[1]
 }
@@ -44,7 +60,7 @@ export default {
     schema: [],
     messages: {
       clientImportsServer:
-        "Client file must not import server module '{{specifier}}'. Call it from a server component (page, layout or a non-client _content component) and pass the result down as props; `import type` is allowed if you only need its types.",
+        "Client file must not import server module '{{specifier}}'. Call it from a server component (page, layout or a non-client _content component) and pass the result down as props; `import type` is allowed if you only need its types. The one server module a client file may import is a Server Action file: a *.server.ts whose first line is 'use server'.",
       contentPrivate:
         "'{{specifier}}' is private to the route '{{owner}}': files in a _content folder may only be imported from inside that route's directory. Move the shared code to src/features/<domain>/ or src/components/ and import it from there in both places.",
       layerDirection:
@@ -57,7 +73,10 @@ export default {
     const importerPath = toSrcPath(context.filename)
     if (!importerPath) return {}
 
-    const importerIsClient = CLIENT_FILE.test(importerPath)
+    const importerIsClient =
+      CLIENT_FILE.test(importerPath) ||
+      context.sourceCode.ast.body.some((statement) => statement.directive === 'use client')
+    const root = context.filename.split(path.sep).join('/').slice(0, -importerPath.length)
     const importerLayer = layerOf(importerPath)
 
     function check(node) {
@@ -75,7 +94,7 @@ export default {
         })
       }
 
-      if (importerIsClient && SERVER_MODULE.test(target) && !isTypeOnly(node)) {
+      if (importerIsClient && SERVER_MODULE.test(target) && !isTypeOnly(node) && !isServerActionFile(root, target)) {
         context.report({ node: source, messageId: 'clientImportsServer', data: { specifier } })
       }
 

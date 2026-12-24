@@ -35,6 +35,11 @@ ruleTester.run('no-children-gate', rule, {
   ],
   invalid: [
     {
+      filename: '/repo/src/components/gate.tsx',
+      code: `'use client'\nexport function Gate({ children, ready }) { if (!ready) return null; return <div>{children}</div> }`,
+      errors: [{ messageId: 'gate' }],
+    },
+    {
       filename,
       code: `export function Gate({ children }) { const [ready] = useState(false); if (!ready) return null; return <>{children}</> }`,
       errors: [{ messageId: 'gate', type: 'ReturnStatement' }],

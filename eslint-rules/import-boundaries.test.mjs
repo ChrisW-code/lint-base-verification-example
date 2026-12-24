@@ -29,6 +29,14 @@ ruleTester.run('import-boundaries', rule, {
     },
     { filename: '/repo/src/app/deployment/page.tsx', code: `import { A } from './_content/deployment-content'` },
     {
+      filename: `${process.cwd()}/src/features/feature-flag/new-table-toggle.client.tsx`,
+      code: `'use client'\nimport { setNewTableOverride } from './set-new-table.server'`,
+    },
+    {
+      filename: `${process.cwd()}/src/app/toggle.tsx`,
+      code: `'use client'\nimport { setNewTableOverride } from '@/features/feature-flag/set-new-table.server'`,
+    },
+    {
       filename: '/repo/src/app/deployment/[id]/page.tsx',
       code: `import { A } from '@/app/deployment/_content/deployment-table'\nimport { B } from '../_content/deployment-table'`,
     },
@@ -50,6 +58,16 @@ ruleTester.run('import-boundaries', rule, {
     {
       filename: '/repo/src/features/auth/components/login.client.tsx',
       code: `import { getSession } from '../session.server'`,
+      errors: [{ messageId: 'clientImportsServer' }],
+    },
+    {
+      filename: '/repo/src/components/counter.tsx',
+      code: `'use client'\nimport { getDeploymentList } from '@/endpoints/deployment.server'`,
+      errors: [{ messageId: 'clientImportsServer' }],
+    },
+    {
+      filename: `${process.cwd()}/src/app/toggle.tsx`,
+      code: `'use client'\nimport { FlagProvider } from '@/features/feature-flag/flag-provider.server'`,
       errors: [{ messageId: 'clientImportsServer' }],
     },
     {

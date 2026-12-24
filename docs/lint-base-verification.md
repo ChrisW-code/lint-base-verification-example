@@ -5,8 +5,8 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 ## 1. 一頁結論
 
-- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,142 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 8 個 error，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
+- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,213 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
+- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 7 個 error，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
@@ -35,13 +35,13 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 | 文件規則 | lint rule | 守住什麼 | 錯誤訊息（節錄） |
 | --- | --- | --- | --- |
-| 1 檔名決定 client / server | `arch/client-suffix-directive` | `'use client'` 與 `.client` 檔名一一對應；`page.tsx`、`layout.tsx` 不是 client | `'page.tsx' has the 'use client' directive but is not named *.client.ts(x). Rename it to 'page.client.tsx' and update its importers. ...` |
+| 1 檔名決定 client / server | `arch/client-suffix-directive` | `page.tsx`、`layout.tsx` 不能有 `'use client'`；檔名有 `.client` 的檔案必須有。`.client` 後綴本身不強制 | `'page.tsx' is a route entry and must stay a server component, but it starts with 'use client', which turns the whole route into client code. ...` |
 | 2 `.server` 只在伺服器 | `arch/server-only-marker` | `.server` 檔必須 `import 'server-only'` | `'x.server.ts' is named *.server.* but does not import 'server-only'. Add ...` |
-| 2、4、5、6 import 邊界 | `arch/import-boundaries` | client 不 import `.server`；`_content` 只屬於自己的 route；layer 方向；不用 `../../` | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...` |
+| 2、4、5、6 import 邊界 | `arch/import-boundaries` | client 不 import `.server`（Server Action 檔除外）；`_content` 只屬於自己的 route；layer 方向；不用 `../../` | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...` |
 | 3 有 `children` 就要渲染 | `arch/no-children-gate` | client 元件每條 return 路徑都渲染 `children` | `This client component receives children but this return path does not render them, ...` |
 | 7 kebab-case、`_content` 無 index | `arch/file-naming` | 檔名格式 | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...` |
 | 8 只用 named export | `arch/no-default-export` | Next 保留檔與 config 以外不得 default export | `Default export is not allowed in '...'. Use a named export ...` |
-| （文字版沒有這條） | `arch/runtime-api-suffix` | `document`、`window` 等只出現在 `.client` 檔；`next/headers` 只出現在 `.server` 檔與 page / layout / route | `'document' only exists in the browser, but 'cookie-sync.ts' is not named *.client.*, so nothing says where this code runs. Decide it now. ...` |
+| （文字版沒有這條） | `arch/runtime-api-suffix` | `document`、`window` 等只出現在以 `'use client'` 開頭的檔案；`next/headers` 只出現在 `.server` 檔與 page / layout / route；Server Action（`'use server'`）只出現在 `.server` 檔 | `'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive, so nothing says where this code runs. Decide it now. ...` |
 | （文字版沒有這條） | `arch/no-alloc-in-hot` | `*.hot.ts` 檔的函式內不配置記憶體：沒有物件與陣列字面值、`new`、closure、spread、`for...of`、`.map()` 這類呼叫 | `An array literal allocates on every call, and 'snow-sim.hot.ts' is a .hot file whose functions run every frame. Allocate once in the setup code ...` |
 
 ### 第七條在擋什麼
@@ -52,7 +52,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 - 瀏覽器接手後才讀到，於是有人把讀取往前搬到 render 階段，連帶把寫 cookie、訂閱 store 這些副作用也搬了進去。
 - 伺服器與瀏覽器各自在不同時機更新，兩邊看到的值對不上。
 
-`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須叫 `*.client.*`，而 `.client` 檔不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法：`flag-provider.server.tsx` 在伺服器讀 cookie 並透過 context 往下傳；`cookie-sync.ts` 加 `flag-gate.client.tsx` 是沒有決定執行環境的版本。
+`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須以 `'use client'` 開頭，而這樣的檔案不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法：`flag-provider.server.tsx` 在伺服器讀 cookie 並透過 context 往下傳；`cookie-sync.ts` 加 `flag-gate.client.tsx` 是沒有決定執行環境的版本。
 
 ### 第八條：`.hot` 檔
 
@@ -87,21 +87,21 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 8 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document` 或 `useState`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
+app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 7 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
 src/app/inference/page.tsx
-  1:1   error  'page.tsx' has the 'use client' directive but is not named *.client.ts(x). Rename it to
-               'page.client.tsx' and update its importers. page.tsx / layout.tsx can never be client
-               files ...   arch/client-suffix-directive
+  1:1   error  'page.tsx' is a route entry and must stay a server component, but it starts with
+               'use client', which turns the whole route into client code. Remove the directive, keep
+               the data reading here ...   arch/client-suffix-directive
   7:30  error  '@/app/deployment/_content/status-filter.client' is private to the route
                'src/app/deployment': files in a _content folder may only be imported from inside that
                route's directory. Move the shared code to src/features/<domain>/ or src/components/
                ...   arch/import-boundaries
 
 src/features/feature-flag/cookie-sync.ts
-  5:14  error  'document' only exists in the browser, but 'cookie-sync.ts' is not named *.client.*, so
-               nothing says where this code runs. Decide it now. If the first render needs this value,
+  5:14  error  'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive,
+               so nothing says where this code runs. Decide it now. If the first render needs this value,
                read it on the server instead (for a cookie: `cookies()` from 'next/headers' in a
                *.server.ts file) and pass it down as props. ...   arch/runtime-api-suffix
 
@@ -222,17 +222,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ### token
 
-- 文件從 1,142 字縮到 201 字，每個 session 少載入 941 字。
+- 文件從 1,213 字縮到 201 字，每個 session 少載入 1,012 字。
 - 但在第 5 節的實測裡，lint 版 9 個 run 的輸入側 token 合計（1,906,559）反而高於全文版（1,756,220），因為回合數較多。在這個規模，省下的固定 context 沒有抵過多出來的回合。lint 的好處不在省 token。
 
 ## 7. 限制
 
 - 第 5 節每格只有 3 個 run、單一模型、玩具規模的 app，差距小的欄位不能當作結論。
 - 工具白名單會拒絕 `mkdir`、`git mv` 這類指令，墊高回合數，而且各設定被拒的次數不同。
-- `no-children-gate` 只檢查 `*.client.*` 檔。寫在沒有後綴的 client 檔裡的 gate 會先被 `client-suffix-directive` 擋下，改名之後才輪到它。
+- `no-children-gate` 只檢查以 `'use client'` 開頭（或檔名有 `.client`）的檔案。
 - `no-children-gate` 是語法層級的檢查：收合開關的 `{open && children}` 也會被擋，agent 因此改用 `hidden` 屬性，這是規則邊界造成的設計改變，不一定是改善。
 - 「lint 在文件過期時較穩」來自 9 個 run 中的 8 個，同一題的 3 個 run 裡就有 1 個失敗。
-- production app 的違規數是把規則原樣套上去的結果，那個 app 尚未採用 `.client` 命名，數字反映的是命名差異，不是程式品質。
+- production app 的違規數是把規則原樣套上去的結果，而且是在規則還要求每個 client 檔都叫 `.client` 時量的。現在後綴不強制，`client-suffix-directive` 與 `no-children-gate` 的數字需要重新量。
 
 ## 8. 導入建議
 
@@ -246,15 +246,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 | `arch/file-naming` | 58 | 先修完再設 `error` |
 | `arch/no-default-export` | 209 | 先 `warn` 或以 baseline 凍結既有違規，新檔案 `error` |
 | `arch/import-boundaries` | 280 | 同上；bench 沒有拆出四種子情況各佔多少，導入前先拆 |
-| `arch/client-suffix-directive` | 1,798 | 需要先做 `.client` 命名遷移 |
-| `arch/no-children-gate` | 0 | 只檢查 `.client` 檔，遷移前這個 0 沒有意義；隨遷移一起生效 |
+| `arch/client-suffix-directive` | 1,798（舊版規則） | 這是規則還要求 `.client` 後綴時的數字。現在只檢查 route entry 與已經叫 `.client` 的檔案，導入前重新量 |
+| `arch/no-children-gate` | 0（舊版規則） | 量的時候只看 `.client` 檔，所以這個 0 沒有意義。現在也看 `'use client'` 的檔案，導入前重新量 |
 
-### `.client` 命名的分階段路徑
+### 違規數多的規則怎麼分階段導入
 
-1. 全域先設 `warn`，確認團隊接受這個命名；節目中「太早灌水泥」的提醒適用於此。
+這一節原本是為 `.client` 命名遷移寫的。後綴改成不強制之後不需要那次遷移，但同樣的步驟適用於任何現況違規數多的規則。
+
+1. 全域先設 `warn`，確認團隊接受這條規則；節目中「太早灌水泥」的提醒適用於此。
 2. 用 flat config 的 `files` 逐目錄升為 `error`，從新 feature 或違規最少的目錄開始。
-3. 既有違規用 ESLint 的 bulk suppressions（`--suppress-all`，寫入 `eslint-suppressions.json`）凍結，只擋新增；改名用 codemod 一次處理一個目錄。
-4. 全部目錄完成後移除 per-directory 設定，全域 `error`，同時啟用 `no-children-gate`。
+3. 既有違規用 ESLint 的 bulk suppressions（`--suppress-all`，寫入 `eslint-suppressions.json`）凍結，只擋新增；修正用 codemod 一次處理一個目錄。
+4. 全部目錄完成後移除 per-directory 設定，全域 `error`。
 
 ### hook 之上還需要關卡
 
@@ -282,7 +284,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 ```bash
 pnpm install
 pnpm lint              # 0 個 error
-pnpm lint:demo         # 無視 eslint-disable，8 個 error
+pnpm lint:demo         # 無視 eslint-disable，7 個 error
 pnpm test              # 159 個測試（規則 152 個，雪景的純函式 7 個）
 pnpm build
 pnpm bench <app 目錄>   # 量規則在另一個 app 上的耗時與現況違規數

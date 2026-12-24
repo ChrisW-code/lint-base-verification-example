@@ -1,6 +1,6 @@
 # 同一組規則寫成 markdown 的樣子
 
-這份文件不會被任何 agent 載入，只用來對照。它是「如果不用 lint，`AGENTS.md` 要寫成這樣」的版本：8 條架構規則加一棵決策樹，共 1,142 字。
+這份文件不會被任何 agent 載入，只用來對照。它是「如果不用 lint，`AGENTS.md` 要寫成這樣」的版本：8 條架構規則加一棵決策樹，共 1,213 字。
 這個 repo 實際使用的 [AGENTS.md](../AGENTS.md) 只有 201 字，第 1 到 8 條改由 [eslint-rules/](../eslint-rules/) 的六條規則強制，對應關係見[文章第 3 節](./lint-base-verification.md#3-做法)。
 
 ---
@@ -45,7 +45,7 @@ There are eight rules. Each one exists to keep the first render on the server an
 
 ### 1. Client or server is decided by the file name
 
-A file starts with `'use client'` if and only if it is named `*.client.ts` or `*.client.tsx`. A file that uses a client React API (`useState`, `useEffect`, `useRef`, `useContext`, `createContext`, `useReducer`, event handlers that need state, ...) must therefore be a `.client` file. `page.tsx` and `layout.tsx` are never client components: put the interactive part in a `.client.tsx` file and render it from the page.
+A route entry (`page.tsx`, `layout.tsx`, `template.tsx`, `default.tsx`) never starts with `'use client'`: put the interactive part in its own component file that starts with `'use client'` and render it from the entry. The `.client` infix in a file name is optional, but a file that carries it must start with `'use client'`.
 
 Why: the reader knows where a file runs without opening it, and a route entry can never silently turn a whole subtree into client code.
 
@@ -61,14 +61,13 @@ export function Counter() {
 
 ```tsx
 // Incorrect: src/app/dashboard/page.tsx
-'use client' // page.tsx is not a .client file
-// Incorrect: src/components/counter.tsx using useState without the .client suffix
+'use client' // a route entry must stay a server component
 // Incorrect: src/components/label.client.tsx without 'use client'
 ```
 
 ### 2. `.server` files are server-only
 
-Every `*.server.ts(x)` file contains `import 'server-only'`, and no `*.client.*` file imports a `.server` file. `import type` is allowed. To get a server value into a client component, read it in a server component and pass it as a prop.
+Every `*.server.ts(x)` file contains `import 'server-only'`, and no client file imports a `.server` file. Server-side logic lives in `.server` files: anything that reads `next/headers`, and every Server Action (`'use server'`), which goes in its own `*.server.ts` file starting with `'use server'`. A Server Action file is the one `.server` file a client file may import. `import type` is allowed. To get a server value into a client component, read it in a server component and pass it as a prop.
 
 Why: secrets and data access must not reach the browser bundle.
 
@@ -193,7 +192,8 @@ export default function PageHeader() { /* ... */ }
    - It is a domain-less hook, store or utility -> `src/hooks/`, `src/stores/`, `src/libs/`.
 4. Does it fetch or read data? -> `src/endpoints/<name>.server.ts` with `import 'server-only'`.
 5. Then pick the suffix:
-   - Uses a client React API or browser API -> `.client.tsx` / `.client.ts` with `'use client'`.
+   - Uses a client React API or browser API -> start the file with `'use client'` (the `.client` infix is optional).
+   - Is a Server Action -> its own `.server.ts` starting with `'use server'`.
    - Must never reach the browser -> `.server.ts` with `import 'server-only'`.
    - Otherwise no suffix.
 6. Does a client file need server data? -> a server component reads it and passes it as a prop. Never import the `.server` file from the client file, and never fetch it on the client before rendering `children`.

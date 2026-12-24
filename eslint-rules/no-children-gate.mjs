@@ -14,7 +14,10 @@ export default {
     },
   },
   create(context) {
-    if (!CLIENT_FILE.test(path.basename(context.filename))) return {}
+    const isClient =
+      CLIENT_FILE.test(path.basename(context.filename)) ||
+      context.sourceCode.ast.body.some((statement) => statement.directive === 'use client')
+    if (!isClient) return {}
 
     const visitorKeys = context.sourceCode.visitorKeys
     const functionStack = []
