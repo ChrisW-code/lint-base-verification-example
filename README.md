@@ -25,4 +25,4 @@ app 裡故意留了幾處違規，每一處都用一行 `oxlint-disable` 註解�
 - 規則的實作與測試在 [lint-rules/](lint-rules/)，`pnpm test` 跑全部。
 - 用 agent 改檔案時，[.claude/hooks/lint-edited-file.mjs](.claude/hooks/lint-edited-file.mjs) 會在每次編輯後 lint 那個檔，把錯誤訊息回給 agent。
 - 從 ESLint 換到 oxlint 的 before 和 after 在 [docs/oxlint-before-after.md](docs/oxlint-before-after.md)。
-- 背景、agent 實測結果與 lint 耗時在 [docs/lint-base-verification.md](docs/lint-base-verification.md)。
+- 三件事的總覽在 [docs/lint-base-verification.md](docs/lint-base-verification.md)。
