@@ -18,7 +18,7 @@
 | `pnpm lint` | 0 個 error | 0 個 error |
 | `pnpm lint:demo` | 7 個 error | 同樣的 7 個 error |
 
-每一次的原始數據在 [bench-linters.json](./bench-linters.json)。這份是 ESLint 還裝著的時候量的，之後不會再更新。`pnpm bench:oxlint` 只重量 oxlint，結果寫到 `docs/bench-oxlint.json`。
+每一次的原始數據在 [bench-linters.json](./bench-linters.json)。這是一次性的量測，量的 script 沒有留在 repo 裡。
 
 ## 時間花在哪裡
 

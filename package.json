@@ -8,8 +8,7 @@
     "lint": "oxlint src",
     "lint:demo": "node scripts/lint-demo.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'lint-rules/*.test.mjs' 'src/**/*.test.mjs'",
-    "bench:oxlint": "node scripts/bench-oxlint.mjs"
+    "test": "node --test 'lint-rules/*.test.mjs' 'src/**/*.test.mjs'"
   },
   "dependencies": {
     "next": "^16.5.3",
