@@ -4,12 +4,12 @@
 
 ## 結果
 
-在這個 repo（`src/` 下 19 個檔）上，每個指令先暖機 1 次，再跑 15 次取中位數。機器是 Apple M3 Pro，ESLint 9.39.5，oxlint 1.100.0。
+在這個 repo（`src/` 下 19 個檔）上，每個指令先暖機 1 次，再跑 5 輪，每輪 15 次取中位數，下表是 5 輪中位數的平均。機器是 Apple M3 Pro，ESLint 9.39.5，oxlint 1.100.0。
 
 | 量測 | before：ESLint | after：oxlint | 倍數 |
 | --- | --- | --- | --- |
-| 整個專案（`pnpm lint`） | 547 ms | 127 ms | 4.3 倍 |
-| 單一檔案（agent 每次編輯後的 hook） | 377 ms | 98 ms | 3.8 倍 |
+| 整個專案（`pnpm lint`） | 566 ms | 129 ms | 4.4 倍 |
+| 單一檔案（agent 每次編輯後的 hook） | 382 ms | 100 ms | 3.8 倍 |
 
 兩邊抓到的問題相同：
 
@@ -22,7 +22,7 @@
 
 ## 時間花在哪裡
 
-oxlint 只跑內建規則時是 60 ms，加上八條 `arch/*` 之後是 127 ms。多出來的 67 ms 是載入 JS plugin 的成本：內建規則是 Rust 寫的，自訂規則仍然是 JavaScript，oxlint 要另外啟動一個 JS runtime 來跑。
+oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms。多出來的 66 ms 是載入 JS plugin 的成本：內建規則是 Rust 寫的，自訂規則仍然是 JavaScript，oxlint 要另外啟動一個 JS runtime 來跑。
 
 這個 repo 很小，所以上面的數字大部分是啟動時間，不是 lint 本身。它適合拿來估 hook 的等待時間，不適合拿來推估大型專案。[文章第 8 節](./lint-base-verification.md)在 2,484 檔專案上量的 ESLint 數字，還沒有用 oxlint 重量。
 
@@ -35,6 +35,7 @@ oxlint 只跑內建規則時是 60 ms，加上八條 `arch/*` 之後是 127 ms�
 | `pnpm lint:demo` | `eslint src --no-inline-config` | [scripts/lint-demo.mjs](../scripts/lint-demo.mjs) |
 | 編輯後的 hook | 呼叫 `eslint` | 呼叫 `oxlint` |
 | 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，用 `jsPlugins` 載入 |
+| 規則的測試 | ESLint 的 `RuleTester` | oxlint 的 `RuleTester` |
 | 第三方規則 | `@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` | oxlint 內建的 `typescript`、`nextjs`、`react` plugin |
 
 設定檔是先用 `npx @oxlint/migrate` 從 `eslint.config.mjs` 轉出來，再手動整理成一層。自訂規則不會被自動搬過去，要自己加一行：
@@ -61,14 +62,15 @@ oxlint 只跑內建規則時是 60 ms，加上八條 `arch/*` 之後是 127 ms�
 
 `eslint-disable` 註解本身不用改，oxlint 認得。
 
+## 測試也改用 oxlint
+
+規則的 152 個測試原本用 ESLint 的 `RuleTester`。實際擋錯的換成 oxlint 之後，這些測試驗證的就不是真正在跑的那個 linter：上面第 1 件事就是 152 個測試全過、oxlint 的行為卻不同。
+
+現在測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），設定集中在 [eslint-rules/rule-tester.mjs](../eslint-rules/rule-tester.mjs)。152 個案例的內容沒有改，全部通過。
+
 ## 還留著 ESLint 的地方
 
-ESLint 沒有從 `devDependencies` 移除，原因有兩個：
-
-- 規則的 152 個測試用的是 ESLint 的 `RuleTester`。
-- `pnpm lint:eslint` 和 `eslint.config.mjs` 留著，上面的 before 數字才能重跑。
-
-要完全拿掉 ESLint，得把測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），這次沒有做。
+ESLint 還在 `devDependencies`，只為了一件事：`pnpm lint:eslint` 和 `eslint.config.mjs` 留著，上面的 before 數字才能重跑。不需要重跑的話，可以整個拿掉。
 
 ## 要知道的限制
 
