@@ -24,7 +24,7 @@
 
 ## 自己驗證
 
-刪掉對應的 `eslint-disable` 註解，再跑 `pnpm lint`。
+刪掉對應的 `oxlint-disable` 註解，再跑 `pnpm lint`。
 
 | demo | 檔案 | rule | 寫錯了什麼 |
 | --- | --- | --- | --- |

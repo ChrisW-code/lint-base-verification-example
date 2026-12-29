@@ -1,7 +1,7 @@
 # 同一組規則寫成 markdown 的樣子
 
 這份文件不會被任何 agent 載入，只用來對照。它是「如果不用 lint，`AGENTS.md` 要寫成這樣」的版本：8 條架構規則加一棵決策樹，共 1,213 字。
-這個 repo 實際使用的 [AGENTS.md](../AGENTS.md) 只有 201 字，第 1 到 8 條改由 [eslint-rules/](../eslint-rules/) 的六條規則強制，對應關係見[文章第 3 節](./lint-base-verification.md#3-做法)。
+這個 repo 實際使用的 [AGENTS.md](../AGENTS.md) 只有 201 字，第 1 到 8 條改由 [lint-rules/](../lint-rules/) 的六條規則強制，對應關係見[文章第 3 節](./lint-base-verification.md#3-做法)。
 
 ---
 
@@ -31,13 +31,13 @@ The import alias `@/*` maps to `src/*`.
 ### Commands
 
 ```bash
-pnpm lint            # ESLint over the whole project
+pnpm lint            # oxlint over the whole project
 pnpm typecheck       # TypeScript, no emit
 pnpm build           # Production build
 PORT=3000 pnpm start # Serve the production build
 ```
 
-After every file edit a hook runs ESLint on the edited file and reports its errors.
+After every file edit a hook runs oxlint on the edited file and reports its errors.
 
 ## Architecture rules
 

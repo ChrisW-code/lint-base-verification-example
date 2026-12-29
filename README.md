@@ -19,11 +19,11 @@ pnpm lint:demo   # 7 個 error
 pnpm dev         # 首頁是 example 3 的鏟雪遊戲
 ```
 
-app 裡故意留了幾處違規，每一處都用一行 `eslint-disable` 註解壓住，註解裡寫著 `demo N: delete this line`。`pnpm lint:demo` 是無視這些註解的結果。要看某一條規則怎麼作用，就刪掉那一行註解再跑 `pnpm lint`。
+app 裡故意留了幾處違規，每一處都用一行 `oxlint-disable` 註解壓住，註解裡寫著 `demo N: delete this line`。`pnpm lint:demo` 是無視這些註解的結果。要看某一條規則怎麼作用，就刪掉那一行註解再跑 `pnpm lint`。
 
 ## 其他
 
-- 規則的實作與測試在 [eslint-rules/](eslint-rules/)，`pnpm test` 跑全部。
+- 規則的實作與測試在 [lint-rules/](lint-rules/)，`pnpm test` 跑全部。
 - 用 agent 改檔案時，[.claude/hooks/lint-edited-file.mjs](.claude/hooks/lint-edited-file.mjs) 會在每次編輯後 lint 那個檔，把錯誤訊息回給 agent。
 - 從 ESLint 換到 oxlint 的 before 和 after 在 [docs/oxlint-before-after.md](docs/oxlint-before-after.md)。
 - 背景、agent 實測結果、lint 耗時與導入建議在 [docs/lint-base-verification.md](docs/lint-base-verification.md)。

@@ -1,6 +1,6 @@
 # 從 ESLint 換到 oxlint：before 和 after
 
-規則越加越多，lint 就越慢。這個 repo 把 `pnpm lint` 和每次編輯後的 hook 從 ESLint 換成 [oxlint](https://oxc.rs/docs/guide/usage/linter)，八條 `arch/*` 規則的程式碼原封不動沿用。
+規則越加越多，lint 就越慢。這個 repo 把 `pnpm lint` 和每次編輯後的 hook 從 ESLint 換成 [oxlint](https://oxc.rs/docs/guide/usage/linter)，八條 `arch/*` 規則的程式碼原封不動沿用。ESLint 已經從這個 repo 完全移除。
 
 ## 結果
 
@@ -18,7 +18,7 @@
 | `pnpm lint` | 0 個 error | 0 個 error |
 | `pnpm lint:demo` | 7 個 error | 同樣的 7 個 error |
 
-每一次的原始數據在 [bench-linters.json](./bench-linters.json)。`pnpm bench:linters` 會重跑並覆寫這個檔。
+每一次的原始數據在 [bench-linters.json](./bench-linters.json)。這份是 ESLint 還裝著的時候量的，之後不會再更新。`pnpm bench:oxlint` 只重量 oxlint，結果寫到 `docs/bench-oxlint.json`。
 
 ## 時間花在哪裡
 
@@ -33,8 +33,9 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 | 設定檔 | `eslint.config.mjs` | [.oxlintrc.json](../.oxlintrc.json) |
 | `pnpm lint` | `eslint src` | `oxlint src` |
 | `pnpm lint:demo` | `eslint src --no-inline-config` | [scripts/lint-demo.mjs](../scripts/lint-demo.mjs) |
+| 壓住違規的註解 | `eslint-disable` | `oxlint-disable` |
 | 編輯後的 hook | 呼叫 `eslint` | 呼叫 `oxlint` |
-| 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，用 `jsPlugins` 載入 |
+| 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，資料夾改名為 `lint-rules/`，用 `jsPlugins` 載入 |
 | 規則的測試 | ESLint 的 `RuleTester` | oxlint 的 `RuleTester` |
 | 第三方規則 | `@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` | oxlint 內建的 `typescript`、`nextjs`、`react` plugin |
 
@@ -42,11 +43,11 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 
 ```json
 {
-  "jsPlugins": ["./eslint-rules/index.mjs"]
+  "jsPlugins": ["./lint-rules/index.mjs"]
 }
 ```
 
-`eslint-rules/index.mjs` 只多了一行 `export default plugin`，因為 oxlint 讀的是 default export。
+`lint-rules/index.mjs` 只多了一行 `export default plugin`，因為 oxlint 讀的是 default export。
 
 ## 搬的時候遇到的兩件事
 
@@ -58,19 +59,30 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 
 ### 2. oxlint 沒有 `--no-inline-config`
 
-`pnpm lint:demo` 原本靠這個旗標無視所有 `eslint-disable`。oxlint 沒有對應的旗標，所以改用一支 script：把 `src/` 複製到暫存目錄，把帶有 `demo N` 的 `eslint-disable` 註解清空（行數不變），再對那份複本跑 oxlint。
+`pnpm lint:demo` 原本靠這個旗標無視所有 `eslint-disable`。oxlint 沒有對應的旗標，所以改用一支 script：把 `src/` 複製到暫存目錄，把帶有 `demo N` 的 disable 註解清空（行數不變），再對那份複本跑 oxlint。
 
-`eslint-disable` 註解本身不用改，oxlint 認得。
+oxlint 認得 `eslint-disable`，不改也能用。這個 repo 還是全部換成了 `oxlint-disable`，讓註解寫的就是實際在跑的 linter。
 
 ## 測試也改用 oxlint
 
 規則的 152 個測試原本用 ESLint 的 `RuleTester`。實際擋錯的換成 oxlint 之後，這些測試驗證的就不是真正在跑的那個 linter：上面第 1 件事就是 152 個測試全過、oxlint 的行為卻不同。
 
-現在測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），設定集中在 [eslint-rules/rule-tester.mjs](../eslint-rules/rule-tester.mjs)。152 個案例的內容沒有改，全部通過。
+現在測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），設定集中在 [lint-rules/rule-tester.mjs](../lint-rules/rule-tester.mjs)。152 個案例的內容沒有改，全部通過。
 
-## 還留著 ESLint 的地方
+## 註解有沒有壓住，由誰檢查
 
-ESLint 還在 `devDependencies`，只為了一件事：`pnpm lint:eslint` 和 `eslint.config.mjs` 留著，上面的 before 數字才能重跑。不需要重跑的話，可以整個拿掉。
+`RuleTester` 只測規則本身，不測 disable 註解。上面第 1 件事那種差異，是靠兩個指令抓的，兩個都跑在 oxlint 上，CI 都會跑：
+
+| 指令 | 檢查什麼 |
+| --- | --- |
+| `pnpm lint` | 註解都壓得住：結果必須是 0 個 error |
+| `pnpm lint:demo --expect=7` | 註解拿掉後規則都會報：error 必須剛好 7 個，多一個或少一個都失敗 |
+
+## ESLint 已經移除
+
+`eslint`、`@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` 都從 `devDependencies` 拿掉了，`eslint.config.mjs` 也刪了。
+
+代價是 before 的數字在目前的版本上無法重跑。要重跑，得回到 commit `fb3f4b7`，那是最後一個同時裝著兩個 linter 的版本。
 
 ## 要知道的限制
 

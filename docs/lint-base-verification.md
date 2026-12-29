@@ -5,8 +5,8 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 
 ## 1. 一頁結論
 
-- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,213 字），六條 ESLint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `eslint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 7 個 error，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
+- **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,213 字），六條 lint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
+- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `oxlint-disable` 壓住。`pnpm lint:demo` 無視這些註解，報出 7 個 error，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
@@ -31,7 +31,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 - **Context**：把執行環境寫進檔名。節目中的例子是一段該在 worker 執行的 git 流程因為一次意外的 import 跑到 render thread（13:04）；把執行環境提到檔名後，agent 從路徑就讀得到，lint 也有明確對象，等於雙重保護（15:28）。`.client` / `.server` 來自最早的 React Server Components 規格；遊戲迴圈的 `.hot` 檔由 lint 禁止配置記憶體是同一個手法（15:29-16:11）。
 - **Determinism**：agent 沒讀到或讀錯時，lint 仍會指出來。
 
-[rules-as-markdown.md](./rules-as-markdown.md) 的 8 條規則對應到 6 條 lint rule（原始碼在 [eslint-rules/](../eslint-rules/)）：
+[rules-as-markdown.md](./rules-as-markdown.md) 的 8 條規則對應到 6 條 lint rule（原始碼在 [lint-rules/](../lint-rules/)）：
 
 | 文件規則 | lint rule | 守住什麼 | 錯誤訊息（節錄） |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 | 本機 | `pnpm lint` | 整個 `src/` |
 | CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
 
-app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `eslint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 7 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
+app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `oxlint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，或直接跑 `pnpm lint:demo` 無視全部註解，會得到 7 個 error。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
 src/app/inference/page.tsx
@@ -194,7 +194,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ### lint 時間
 
-在一個 2,484 檔的 production Next.js app 上，用 `pnpm bench <app 目錄>` 量 5 次取中位數（Apple M3 Pro，[bench.json](./bench.json)）：
+在一個 2,484 檔的 production Next.js app 上，量 5 次取中位數（Apple M3 Pro，[bench.json](./bench.json)）。這些數字是用 ESLint 量的；這個 repo 後來換成 oxlint（見 [oxlint-before-after.md](./oxlint-before-after.md)），量測用的 script 已經移除，這個專案也還沒有用 oxlint 重量：
 
 | 量測 | 中位數 |
 | --- | --- |
@@ -284,10 +284,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 ```bash
 pnpm install
 pnpm lint              # 0 個 error
-pnpm lint:demo         # 無視 eslint-disable，7 個 error
+pnpm lint:demo         # 無視 oxlint-disable，7 個 error
 pnpm test              # 159 個測試（規則 152 個，雪景的純函式 7 個）
 pnpm build
-pnpm bench <app 目錄>   # 量規則在另一個 app 上的耗時與現況違規數
 ```
 
 第 5 節的實驗 runner、對照設定與 45 個 run 的紀錄不在 main 上，保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint)。

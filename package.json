@@ -6,12 +6,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint src",
-    "lint:eslint": "eslint src",
     "lint:demo": "node scripts/lint-demo.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'eslint-rules/*.test.mjs' 'src/**/*.test.mjs'",
-    "bench": "node scripts/bench-lint.mjs",
-    "bench:linters": "node scripts/bench-linters.mjs"
+    "test": "node --test 'lint-rules/*.test.mjs' 'src/**/*.test.mjs'",
+    "bench:oxlint": "node scripts/bench-oxlint.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -20,15 +18,10 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@next/eslint-plugin-next": "^16.5.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "oxlint": "^1.100.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript": "~5.9.3"
   }
 }

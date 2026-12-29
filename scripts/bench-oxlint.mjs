@@ -1,5 +1,5 @@
-// Wall-clock comparison of the ESLint and oxlint CLIs on this repo: `pnpm bench:linters`.
-// Writes docs/bench-linters.json.
+// Wall-clock timing of the oxlint CLI on this repo: `pnpm bench:oxlint`. Writes docs/bench-oxlint.json.
+// The ESLint numbers it was compared against are frozen in docs/bench-linters.json.
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
@@ -10,7 +10,7 @@ const RUNS = 15
 const SINGLE_FILE = 'src/features/feature-flag/flag-provider.server.tsx'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
-const outPath = path.join(repoRoot, 'docs/bench-linters.json')
+const outPath = path.join(repoRoot, 'docs/bench-oxlint.json')
 const bin = (name) => path.join(repoRoot, 'node_modules/.bin', name)
 
 const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'bench-linters-'))
@@ -22,10 +22,8 @@ config.rules = Object.fromEntries(Object.entries(config.rules).filter(([ruleId])
 writeFileSync(builtinOnlyConfig, JSON.stringify(config))
 
 const caseList = [
-  ['whole project', 'eslint', bin('eslint'), ['src']],
   ['whole project', 'oxlint', bin('oxlint'), ['src']],
   ['whole project', 'oxlint, built-in rules only', bin('oxlint'), ['-c', builtinOnlyConfig, 'src']],
-  ['one file', 'eslint', bin('eslint'), [SINGLE_FILE]],
   ['one file', 'oxlint', bin('oxlint'), [SINGLE_FILE]],
 ]
 
@@ -72,7 +70,6 @@ const bench = {
     cpu: os.cpus()[0].model,
     cores: os.cpus().length,
     node: process.version,
-    eslint: version('eslint'),
     oxlint: version('oxlint'),
     date: new Date().toISOString().slice(0, 10),
   },

@@ -1,9 +1,9 @@
-/* eslint-disable arch/client-suffix-directive -- demo 1: delete this line */
+/* oxlint-disable arch/client-suffix-directive -- demo 1: delete this line */
 'use client'
 
 import { useState } from 'react'
 
-// eslint-disable-next-line arch/import-boundaries -- demo 2: delete this line
+// oxlint-disable-next-line arch/import-boundaries -- demo 2: delete this line
 import { StatusFilter } from '@/app/deployment/_content/status-filter.client'
 import { PageHeader } from '@/components/page-header'
 import BetaBadge from '@/components/BetaBadge'

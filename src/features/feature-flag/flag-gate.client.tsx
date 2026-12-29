@@ -9,7 +9,7 @@ const subscribe = () => () => {}
 export function FlagGate({ children }: { children: ReactNode }) {
   const isNewTableEnabled = useSyncExternalStore(subscribe, readNewTableOverride, () => undefined)
 
-  // eslint-disable-next-line arch/no-children-gate -- demo 3: delete this line
+  // oxlint-disable-next-line arch/no-children-gate -- demo 3: delete this line
   if (isNewTableEnabled === undefined) return null
 
   return (

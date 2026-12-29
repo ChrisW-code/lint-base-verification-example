@@ -4,7 +4,7 @@ import { Snowfall } from '@/features/snow/snowfall.client'
 
 const PAGE_LIST = [
   { href: '/deployment', title: 'Deployment', description: 'Follows every rule. The cookie override is read on the server.' },
-  { href: '/inference', title: 'Inference', description: 'Breaks seven rules behind eslint-disable comments.' },
+  { href: '/inference', title: 'Inference', description: 'Breaks seven rules behind oxlint-disable comments.' },
 ]
 
 export default function HomePage() {
@@ -14,7 +14,7 @@ export default function HomePage() {
         <p className="eyebrow">lint-base-verification-example</p>
         <h1>Architecture rules, enforced by lint</h1>
         <p className="lead">
-          Eight ESLint rules replace a page of markdown instructions. Run <code>pnpm lint:demo</code> to watch them
+          Eight lint rules replace a page of markdown instructions. Run <code>pnpm lint:demo</code> to watch them
           fire.
         </p>
         <ul className="card-list">

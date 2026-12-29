@@ -1,4 +1,4 @@
-/* eslint-disable arch/runtime-api-suffix -- demo 7: delete this line */
+/* oxlint-disable arch/runtime-api-suffix -- demo 7: delete this line */
 import { NEW_TABLE_COOKIE } from './flag-cookie'
 
 export function readNewTableOverride(): boolean {

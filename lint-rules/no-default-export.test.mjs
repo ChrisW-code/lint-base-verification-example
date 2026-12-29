@@ -19,7 +19,7 @@ ruleTester.run('no-default-export', rule, {
       'middleware.ts',
     ].map((file) => ({ filename: `/repo/src/${file}`, code })),
     { filename: '/repo/next.config.ts', code: 'export default {}' },
-    { filename: '/repo/eslint.config.mjs', code: 'export default []' },
+    { filename: '/repo/oxlint.config.ts', code: 'export default []' },
     { filename: '/repo/src/components/page-header.tsx', code: 'export function PageHeader() { return null }' },
     { filename: '/repo/src/components/page-header.tsx', code: `export { a as b } from './a'` },
   ],

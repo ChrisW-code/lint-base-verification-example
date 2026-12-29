@@ -439,7 +439,7 @@ export function drawSnow(context: CanvasRenderingContext2D, state: SnowState) {
   const { width, height } = state
   context.clearRect(0, 0, width, height)
   drawFlakes(context, state)
-  // eslint-disable-next-line arch/no-alloc-in-hot -- demo 8: delete this line
+  // oxlint-disable-next-line arch/no-alloc-in-hot -- demo 8: delete this line
   const pileColors = [PILE_BODY_COLOR, PILE_TOP_COLOR]
   context.fillStyle = pileColors[0]
   drawPileRuns(context, state, 1)

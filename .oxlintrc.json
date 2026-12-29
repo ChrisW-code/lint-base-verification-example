@@ -6,7 +6,7 @@
     "react"
   ],
   "jsPlugins": [
-    "./eslint-rules/index.mjs"
+    "./lint-rules/index.mjs"
   ],
   "categories": {
     "correctness": "off"
