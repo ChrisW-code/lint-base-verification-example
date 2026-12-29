@@ -14,8 +14,8 @@ export default function HomePage() {
         <p className="eyebrow">lint-base-verification-example</p>
         <h1>Architecture rules, enforced by lint</h1>
         <p className="lead">
-          Eight lint rules replace a page of markdown instructions. Run <code>pnpm lint:demo</code> to watch them
-          fire.
+          Eight lint rules replace a page of markdown instructions. Delete an <code>oxlint-disable</code> comment and
+          run <code>pnpm lint</code> to watch one fire.
         </p>
         <ul className="card-list">
           {PAGE_LIST.map(({ href, title, description }) => (

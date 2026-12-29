@@ -15,11 +15,10 @@
 ```bash
 pnpm install
 pnpm lint        # 0 個 error
-pnpm lint:demo   # 7 個 error
 pnpm dev         # 首頁是 example 3 的鏟雪遊戲
 ```
 
-app 裡故意留了幾處違規，每一處都用一行 `oxlint-disable` 註解壓住，註解裡寫著 `demo N: delete this line`。`pnpm lint:demo` 是無視這些註解的結果。要看某一條規則怎麼作用，就刪掉那一行註解再跑 `pnpm lint`。
+app 裡故意留了幾處違規，每一處都用一行 `oxlint-disable` 註解壓住，註解裡寫著 `demo N: delete this line`。要看某一條規則怎麼作用，就刪掉那一行註解再跑 `pnpm lint`。
 
 ## 其他
 

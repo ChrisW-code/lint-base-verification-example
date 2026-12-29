@@ -16,7 +16,7 @@
 | | ESLint | oxlint |
 | --- | --- | --- |
 | `pnpm lint` | 0 個 error | 0 個 error |
-| `pnpm lint:demo` | 7 個 error | 同樣的 7 個 error |
+| 拿掉 7 處 disable 註解之後 | 7 個 error | 同樣的 7 個 error |
 
 每一次的原始數據在 [bench-linters.json](./bench-linters.json)。這是一次性的量測，量的 script 沒有留在 repo 裡。
 
@@ -32,7 +32,7 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 | --- | --- | --- |
 | 設定檔 | `eslint.config.mjs` | [.oxlintrc.json](../.oxlintrc.json) |
 | `pnpm lint` | `eslint src` | `oxlint src` |
-| `pnpm lint:demo` | `eslint src --no-inline-config` | [scripts/lint-demo.mjs](../scripts/lint-demo.mjs) |
+| `pnpm lint:demo` | `eslint src --no-inline-config` | 移除 |
 | 壓住違規的註解 | `eslint-disable` | `oxlint-disable` |
 | 編輯後的 hook | 呼叫 `eslint` | 呼叫 `oxlint` |
 | 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，資料夾改名為 `lint-rules/`，用 `jsPlugins` 載入 |
@@ -59,7 +59,9 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 
 ### 2. oxlint 沒有 `--no-inline-config`
 
-`pnpm lint:demo` 原本靠這個旗標無視所有 `eslint-disable`。oxlint 沒有對應的旗標，所以改用一支 script：把 `src/` 複製到暫存目錄，把帶有 `demo N` 的 disable 註解清空（行數不變），再對那份複本跑 oxlint。
+`pnpm lint:demo` 原本靠這個旗標無視所有 `eslint-disable`，一次印出 7 處故意寫錯的地方。oxlint 沒有對應的旗標，要做到同樣的事得另外寫一支 script。
+
+這個指令因此移除了。要看某條規則怎麼作用，就手動刪掉那一行註解再跑 `pnpm lint`。
 
 oxlint 認得 `eslint-disable`，不改也能用。這個 repo 還是全部換成了 `oxlint-disable`，讓註解寫的就是實際在跑的 linter。
 
@@ -69,14 +71,11 @@ oxlint 認得 `eslint-disable`，不改也能用。這個 repo 還是全部換�
 
 現在測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），設定集中在 [lint-rules/rule-tester.mjs](../lint-rules/rule-tester.mjs)。152 個案例的內容沒有改，全部通過。
 
-## 註解有沒有壓住，由誰檢查
+## 沒有自動檢查的部分
 
-`RuleTester` 只測規則本身，不測 disable 註解。上面第 1 件事那種差異，是靠兩個指令抓的，兩個都跑在 oxlint 上，CI 都會跑：
+`RuleTester` 只測規則本身，不測 disable 註解，也不經過 `.oxlintrc.json`。`pnpm lint` 檢查的是「註解都壓得住」，結果必須是 0 個 error。
 
-| 指令 | 檢查什麼 |
-| --- | --- |
-| `pnpm lint` | 註解都壓得住：結果必須是 0 個 error |
-| `pnpm lint:demo --expect=7` | 註解拿掉後規則都會報：error 必須剛好 7 個，多一個或少一個都失敗 |
+反過來的方向沒有自動檢查：如果哪天某條規則在真正的設定下不再報錯，`pnpm lint` 仍然是 0 個 error。要確認，得手動刪掉註解跑一次。
 
 ## ESLint 已經移除
 
