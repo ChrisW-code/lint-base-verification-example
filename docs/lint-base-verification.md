@@ -37,7 +37,7 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 | --------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 檔名決定 client / server        | `arch/client-suffix-directive` | `page.tsx`、`layout.tsx` 不能有 `'use client'`；檔名有 `.client` 的檔案必須有。`.client` 後綴本身不強制                                                                         | `'page.tsx' is a route entry and must stay a server component, but it starts with 'use client', which turns the whole route into client code. ...`    |
 | 2 `.server` 只在伺服器            | `arch/server-only-marker`      | `.server` 檔必須 `import 'server-only'`                                                                                                                                         | `'x.server.ts' is named *.server.* but does not import 'server-only'. Add ...`                                                                        |
-| 2、4、5、6 import 邊界            | `arch/import-boundaries`       | client 不 import `.server`（Server Action 檔除外）；`_content` 只屬於自己的 route；layer 方向；不用 `../../`                                                                    | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...`                                      |
+| 2、4、5、6 import 邊界            | `arch/import-boundaries`       | 只有 `.server` 檔與 server 入口檔能 import `.server` 模組（client 可以 import Server Action 檔）；`_content` 只屬於自己的 route；layer 方向；不用 `../../`                      | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...`                                      |
 | 3 有 `children` 就要渲染          | `arch/no-children-gate`        | client 元件每條 return 路徑都渲染 `children`                                                                                                                                    | `This client component receives children but this return path does not render them, ...`                                                              |
 | 7 kebab-case、`_content` 無 index | `arch/file-naming`             | 檔名格式                                                                                                                                                                        | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...`                                                                                      |
 | 8 只用 named export               | `arch/no-default-export`       | Next 保留檔與 config 以外不得 default export                                                                                                                                    | `Default export is not allowed in '...'. Use a named export ...`                                                                                      |
@@ -46,13 +46,31 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 
 ### 第七條在擋什麼
 
-一個 domain 的資料如果伺服器和瀏覽器都讀得到（典型是 cookie），最容易出事的是沒有人決定它該在哪一邊讀。常見的結果是一個沒有後綴的檔案，裡面用 `typeof window === 'undefined'` 分岔：
+前六條都假設檔名已經說了這個檔在哪裡跑。第七條補的是沒說的情況：一個沒有任何標記的檔案，裡面卻用了只有某一邊才有的東西。
 
-- 伺服器 render 時拿不到值，只好先畫預設值或 `return null`。
-- 瀏覽器接手後才讀到，於是有人把讀取往前搬到 render 階段，連帶把寫 cookie、訂閱 store 這些副作用也搬了進去。
-- 伺服器與瀏覽器各自在不同時機更新，兩邊看到的值對不上。
+最常見的樣子是用 `typeof window === 'undefined'` 分岔的檔案。以這個 repo 的 feature flag 為例，flag 只有 API 一個來源，但 agent 可能為了少打一次 API，把拿到的值存進 `sessionStorage`，再寫一個 helper 去讀：
 
-`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須以 `'use client'` 開頭，而這樣的檔案不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 feature flag 現在只從 API 來，沒有 demo 示範這一條；規則本身和它的測試都還在。
+```ts
+export function readCachedFlags() {
+  if (typeof window === 'undefined') return undefined
+  return JSON.parse(sessionStorage.getItem('flags') ?? 'null')
+}
+```
+
+這個檔案沒有後綴也沒有 `'use client'`，server 和 client 都能 import 它，後果是：
+
+- server render 時拿不到值，只好先畫預設值或 `return null`。
+- 瀏覽器接手後才讀到，畫面跟著變一次。
+- flag 多了一份存在瀏覽器裡的副本，和 API 回的值可能對不上。
+
+`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：
+
+- 用到 `document`、`window`、`sessionStorage` 這類東西的檔案，必須以 `'use client'` 開頭。
+- 用到 `next/headers` 或宣告 Server Action（`'use server'`）的檔案，必須叫 `*.server.*`。
+
+表態之後，其他規則就有對象可以檢查。標了 `'use client'` 的檔案不能 import `.server` 模組，於是「首屏需要的值」只剩一條路：在 `.server` 檔拿完，再往下傳。
+
+這個 repo 的 app 裡沒有為這一條留故意寫錯的 demo。要看它作用，可以把 Server Action 的檔案 `set-new-table.server.ts` 改名成 `set-new-table.ts`，再跑 `pnpm lint`。
 
 ### 第八條：`.hot` 檔
 
