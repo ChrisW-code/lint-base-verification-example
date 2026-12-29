@@ -2,11 +2,16 @@
 
 > 從 [src/features/feature-flag/](../src/features/feature-flag/) 看起。
 
-某個功能要不要顯示，可以由 server 覆寫（override）。理想的做法是 server 先打 API 確認要不要顯示，把畫面組好，再交給 client 呈現。
+某個功能要不要顯示，通常用 feature toggle 來決定。為了讓 toggle 能在 runtime 動態調整，它的值有兩個來源：
 
-沒做好的時候會變成這樣：這段判斷的路上混進了只有瀏覽器才有的東西，例如 `document` 或 `window`。server render 走到那裡拿不到值，甚至直接出錯，只好提早 return，等瀏覽器接手再畫。原本該在 server 組裝好的畫面就沒了，首屏 HTML 是空的。
+- **server 的設定**：這個功能預設開還是關，由 server 打 API 取得。
+- **runtime 的 override**：不用重新部署就能改，例如寫在 cookie 裡，讓某個人先打開新功能。
 
-這個 repo 的範例把「打 API」換成「讀 cookie」，遇到的是同一個問題。
+頁面是 SSR render 的，所以這兩個來源要在 server 就合併成一個結果。理想的做法是 server 先確認要不要顯示，把畫面組好，再交給 client 呈現。判斷只有這一份，server 畫出來的和瀏覽器最後看到的才會一致。
+
+沒做好的時候會變成這樣：這段由 server 判斷的路上混進了只有 client(瀏覽器)才有的東西，例如 `document` 或 `window`。server render 走到那裡拿不到值，甚至直接出錯，只好提早 return，等瀏覽器接手再畫。原本該在 server 組裝好的畫面就沒了，首屏 HTML 是空的。
+
+這個 repo 的範例做了簡化：沒有打 API，只讀 cookie 裡的 override。遇到的是同一個問題。
 
 ## 知道該這樣做，不等於它會被做對
 
