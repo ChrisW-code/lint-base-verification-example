@@ -6,7 +6,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint src",
-    "lint:demo": "node scripts/lint-demo.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'lint-rules/*.test.mjs' 'src/**/*.test.mjs'"
   },
