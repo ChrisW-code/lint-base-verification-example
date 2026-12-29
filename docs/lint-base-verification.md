@@ -6,7 +6,7 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 ## 1. 一頁結論
 
 - **lint 做得到 markdown 要求的事**：原本要寫成 8 條文字規則的架構約束（[rules-as-markdown.md](./rules-as-markdown.md)，1,213 字），六條 lint rule 全部涵蓋；另外加了第七條 `arch/runtime-api-suffix`，要求用到瀏覽器或伺服器專屬 API 的檔案在檔名上表態，以及第八條 `arch/no-alloc-in-hot`，禁止 `.hot` 檔在每幀執行的函式裡配置記憶體。`AGENTS.md` 縮到 201 字，只留意圖。
-- **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `oxlint-disable` 壓住。刪掉註解再跑 `pnpm lint` 就會報錯，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
+- **看得到它在作用**：app 裡故意留了六處寫錯的地方，用 `oxlint-disable` 壓住。刪掉註解再跑 `pnpm lint` 就會報錯，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
 - **時間成本很小**：在這個 repo 上，整包 lint 約 0.13 秒，agent 每次編輯後的單檔 lint 約 0.1 秒。
@@ -41,7 +41,7 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 | 3 有 `children` 就要渲染          | `arch/no-children-gate`        | client 元件每條 return 路徑都渲染 `children`                                                                                                                                    | `This client component receives children but this return path does not render them, ...`                                                              |
 | 7 kebab-case、`_content` 無 index | `arch/file-naming`             | 檔名格式                                                                                                                                                                        | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...`                                                                                      |
 | 8 只用 named export               | `arch/no-default-export`       | Next 保留檔與 config 以外不得 default export                                                                                                                                    | `Default export is not allowed in '...'. Use a named export ...`                                                                                      |
-| （文字版沒有這條）                | `arch/runtime-api-suffix`      | `document`、`window` 等只出現在以 `'use client'` 開頭的檔案；`next/headers` 只出現在 `.server` 檔與 page / layout / route；Server Action（`'use server'`）只出現在 `.server` 檔 | `'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive, so nothing says where this code runs. Decide it now. ...` |
+| （文字版沒有這條）                | `arch/runtime-api-suffix`      | `document`、`window` 等只出現在以 `'use client'` 開頭的檔案；`next/headers` 只出現在 `.server` 檔與 page / layout / route；Server Action（`'use server'`）只出現在 `.server` 檔 | `'document' only exists in the browser, but 'theme.ts' has no 'use client' directive, so nothing says where this code runs. Decide it now. ...`       |
 | （文字版沒有這條）                | `arch/no-alloc-in-hot`         | `*.hot.ts` 檔的函式內不配置記憶體：沒有物件與陣列字面值、`new`、closure、spread、`for...of`、`.map()` 這類呼叫                                                                  | `An array literal allocates on every call, and 'snow-sim.hot.ts' is a .hot file whose functions run every frame. Allocate once in the setup code ...` |
 
 ### 第七條在擋什麼
@@ -52,7 +52,7 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 - 瀏覽器接手後才讀到，於是有人把讀取往前搬到 render 階段，連帶把寫 cookie、訂閱 store 這些副作用也搬了進去。
 - 伺服器與瀏覽器各自在不同時機更新，兩邊看到的值對不上。
 
-`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須以 `'use client'` 開頭，而這樣的檔案不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 `src/features/feature-flag/` 放了同一個 cookie override 的兩種寫法：`flag-provider.server.tsx` 在伺服器讀 cookie 並透過 context 往下傳；`cookie-sync.ts` 加 `flag-gate.client.tsx` 是沒有決定執行環境的版本。
+`arch/runtime-api-suffix` 不判斷設計對不對，它只要求表態：檔案一用到 `document`，就必須以 `'use client'` 開頭，而這樣的檔案不能 import `next/headers`，於是「首屏需要的值」只剩一條路，在 `*.server.ts` 讀完往下傳。這個 repo 的 feature flag 現在只從 API 來，沒有 demo 示範這一條；規則本身和它的測試都還在。
 
 ### 第八條：`.hot` 檔
 
@@ -87,13 +87,14 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 | 本機                 | `pnpm lint`                                                                                | 整個 `src/`                           |
 | CI                   | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job                                        | 擋下沒修掉的違規                      |
 
-app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `oxlint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，就會看到對應的 error；七行全刪是 7 個。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
+app 裡故意寫錯六個地方（五個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `oxlint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，就會看到對應的 error；六行全刪是 6 個。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
 src/features/feature-flag/inference-flag-provider.tsx
-  2:25  error  'next/headers' only works on the server, but 'inference-flag-provider.tsx' is not named
-               *.server.*. Move the code that uses it into 'inference-flag-provider.server.tsx'
-               (starting with `import 'server-only'`) ...   arch/runtime-api-suffix
+  4:33  error  '@/endpoints/feature-flag.server' is a server module, but 'inference-flag-provider.tsx'
+               is not named *.server.*, so nothing keeps this file on the server. Rename it to
+               'inference-flag-provider.server.tsx' and start it with `import 'server-only'`.
+               ...   arch/import-boundaries
 
 src/app/inference/_content/inference-panel.client.tsx
   6:30  error  '@/app/deployment/_content/status-filter.client' is private to the route
@@ -101,19 +102,13 @@ src/app/inference/_content/inference-panel.client.tsx
                route's directory. Move the shared code to src/features/<domain>/ or src/components/
                ...   arch/import-boundaries
 
-src/features/feature-flag/cookie-sync.ts
-  5:14  error  'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive,
-               so nothing says where this code runs. Decide it now. If the first render needs this value,
-               read it on the server instead (for a cookie: `cookies()` from 'next/headers' in a
-               *.server.ts file) and pass it down as props. ...   arch/runtime-api-suffix
-
 src/features/feature-flag/flag-gate.client.tsx
-  13:40  error  This client component receives `children` but this return path does not render them, so
+  17:15  error  This client component receives `children` but this return path does not render them, so
                 the first render is blocked on client-side state. Render `children` on every return
                 path. If the decision depends on data, make it on the server ...   arch/no-children-gate
 ```
 
-這些錯誤有實際後果：帶著 override cookie 請求時，`/deployment` 的伺服器 HTML 已經是 override 後的結果，`/inference` 的伺服器 HTML 是空的，因為整頁被 `FlagGate` 的 `return null` 擋住。
+這些錯誤有實際後果：`/deployment` 的伺服器 HTML 已經帶著 feature flag 的結果，`/inference` 的伺服器 HTML 是空的，因為整頁被 `FlagGate` 的 `return null` 擋住。
 
 錯誤訊息就是給 agent 的 context：它只在違規發生的那一刻出現，而且說明修法，不佔每個 session 的固定 context。
 
@@ -240,7 +235,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 ```bash
 pnpm install
 pnpm lint              # 0 個 error
-pnpm test              # 159 個測試（規則 152 個，雪景的純函式 7 個）
+pnpm test              # 166 個測試（規則 159 個，雪景的純函式 7 個）
 pnpm build
 ```
 

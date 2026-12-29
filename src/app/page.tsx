@@ -6,9 +6,13 @@ const PAGE_LIST = [
   {
     href: '/deployment',
     title: 'Deployment',
-    description: 'Follows every rule. The cookie override is read on the server.',
+    description: 'Follows every rule. The feature flag is read on the server.',
   },
-  { href: '/inference', title: 'Inference', description: 'Breaks seven rules behind oxlint-disable comments.' },
+  {
+    href: '/inference',
+    title: 'Inference',
+    description: 'Breaks five rules behind oxlint-disable comments.',
+  },
 ]
 
 export default function HomePage() {

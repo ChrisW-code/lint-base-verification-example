@@ -3,6 +3,8 @@ import path from 'node:path'
 
 const CLIENT_FILE = /\.client\.tsx?$/
 const SERVER_MODULE = /\.server(\.tsx?)?$/
+const SERVER_FILE = /\.server\.tsx?$/
+const NEXT_SERVER_ENTRY_FILE = /^(page|layout|template|default|route|proxy|middleware)\.tsx?$/
 const CONTENT_OWNER = /^(src\/app(?:\/.*)?)\/_content(?:\/|$)/
 const DEEP_RELATIVE = /^(?:\.\/)*\.\.\/\.\.(?:\/|$)/
 
@@ -60,7 +62,9 @@ export const importBoundaries = {
     schema: [],
     messages: {
       clientImportsServer:
-        "Client file must not import server module '{{specifier}}'. Call it from a server component (page, layout or a non-client _content component) and pass the result down as props; `import type` is allowed if you only need its types. The one server module a client file may import is a Server Action file: a *.server.ts whose first line is 'use server'.",
+        "Client file must not import server module '{{specifier}}'. Call it from a server component (a page, a layout or a *.server.tsx component) and pass the result down as props; `import type` is allowed if you only need its types. The one server module a client file may import is a Server Action file: a *.server.ts whose first line is 'use server'.",
+      unmarkedImportsServer:
+        "'{{specifier}}' is a server module, but '{{basename}}' is not named *.server.*, so nothing keeps this file on the server. Rename it to '{{serverName}}' and start it with `import 'server-only'`. Only *.server.* files and Next server entry files (page, layout, route, ...) may import a server module; `import type` is always allowed.",
       contentPrivate:
         "'{{specifier}}' is private to the route '{{owner}}': files in a _content folder may only be imported from inside that route's directory. Move the shared code to src/features/<domain>/ or src/components/ and import it from there in both places.",
       layerDirection:
@@ -76,6 +80,8 @@ export const importBoundaries = {
     const importerIsClient =
       CLIENT_FILE.test(importerPath) ||
       context.sourceCode.ast.body.some((statement) => statement.directive === 'use client')
+    const basename = path.basename(context.filename)
+    const importerIsServer = SERVER_FILE.test(basename) || NEXT_SERVER_ENTRY_FILE.test(basename)
     const root = context.filename.split(path.sep).join('/').slice(0, -importerPath.length)
     const importerLayer = layerOf(importerPath)
 
@@ -94,8 +100,16 @@ export const importBoundaries = {
         })
       }
 
-      if (importerIsClient && SERVER_MODULE.test(target) && !isTypeOnly(node) && !isServerActionFile(root, target)) {
-        context.report({ node: source, messageId: 'clientImportsServer', data: { specifier } })
+      if (SERVER_MODULE.test(target) && !isTypeOnly(node) && !isServerActionFile(root, target)) {
+        if (importerIsClient) {
+          context.report({ node: source, messageId: 'clientImportsServer', data: { specifier } })
+        } else if (!importerIsServer) {
+          context.report({
+            node: source,
+            messageId: 'unmarkedImportsServer',
+            data: { specifier, basename, serverName: basename.replace(/\.(tsx?)$/, '.server.$1') },
+          })
+        }
       }
 
       const owner = target.match(CONTENT_OWNER)?.[1]

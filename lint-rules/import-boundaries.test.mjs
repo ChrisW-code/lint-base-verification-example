@@ -12,17 +12,24 @@ ruleTester.run('import-boundaries', rule, {
       code: `import { type Deployment } from '@/endpoints/deployment.server'`,
     },
     {
-      filename: '/repo/src/app/deployment/_content/deployment-content.tsx',
+      filename: '/repo/src/app/deployment/_content/deployment-content.server.tsx',
       code: `import { getDeploymentList } from '@/endpoints/deployment.server'\nimport { DeploymentTable } from './deployment-table'`,
+    },
+    { filename: '/repo/src/app/deployment/page.tsx', code: `import { A } from '@/endpoints/deployment.server'` },
+    { filename: '/repo/src/app/api/flags/route.ts', code: `import { A } from '@/endpoints/feature-flag.server'` },
+    { filename: '/repo/src/features/flag/flag-provider.tsx', code: `import type { A } from '@/endpoints/flag.server'` },
+    {
+      filename: `${process.cwd()}/src/features/feature-flag/toggle-form.tsx`,
+      code: `import { setNewTable } from './set-new-table.server'`,
     },
     { filename: '/repo/src/app/deployment/page.tsx', code: `import { A } from './_content/deployment-content'` },
     {
       filename: `${process.cwd()}/src/features/feature-flag/new-table-toggle.client.tsx`,
-      code: `'use client'\nimport { setNewTableOverride } from './set-new-table.server'`,
+      code: `'use client'\nimport { setNewTable } from './set-new-table.server'`,
     },
     {
       filename: `${process.cwd()}/src/app/toggle.tsx`,
-      code: `'use client'\nimport { setNewTableOverride } from '@/features/feature-flag/set-new-table.server'`,
+      code: `'use client'\nimport { setNewTable } from '@/features/feature-flag/set-new-table.server'`,
     },
     {
       filename: '/repo/src/app/deployment/[id]/page.tsx',
@@ -34,7 +41,10 @@ ruleTester.run('import-boundaries', rule, {
       filename: '/repo/src/features/auth/components/user-badge.tsx',
       code: `import { A } from '@/components/page-header'`,
     },
-    { filename: '/repo/src/features/billing/plan.ts', code: `import { A } from '@/features/auth/session.server'` },
+    {
+      filename: '/repo/src/features/billing/plan.server.ts',
+      code: `import { A } from '@/features/auth/session.server'`,
+    },
     {
       filename: '/repo/src/components/a.tsx',
       code: `import { A } from '@/libs/format'\nimport { B } from '@/hooks/use-b'`,
@@ -47,6 +57,30 @@ ruleTester.run('import-boundaries', rule, {
     { filename: '/repo/tools/script.ts', code: `import { A } from '../../anything'` },
   ],
   invalid: [
+    {
+      filename: '/repo/src/features/flag/flag-provider.tsx',
+      code: `import { getFeatureFlags } from '@/endpoints/feature-flag.server'`,
+      errors: [
+        {
+          messageId: 'unmarkedImportsServer',
+          data: {
+            specifier: '@/endpoints/feature-flag.server',
+            basename: 'flag-provider.tsx',
+            serverName: 'flag-provider.server.tsx',
+          },
+        },
+      ],
+    },
+    {
+      filename: '/repo/src/app/deployment/_content/deployment-content.tsx',
+      code: `import { getDeploymentList } from '@/endpoints/deployment.server'`,
+      errors: [{ messageId: 'unmarkedImportsServer' }],
+    },
+    {
+      filename: '/repo/src/features/billing/plan.ts',
+      code: `export { A } from '@/features/auth/session.server'`,
+      errors: [{ messageId: 'unmarkedImportsServer' }],
+    },
     {
       filename: '/repo/src/components/counter.client.tsx',
       code: `import { getDeploymentList } from '@/endpoints/deployment.server'`,

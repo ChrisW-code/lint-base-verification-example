@@ -1,13 +1,12 @@
-/* oxlint-disable arch/runtime-api-suffix -- demo 1: delete this line */
-import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 
+// oxlint-disable-next-line arch/import-boundaries -- demo 1: delete this line
+import { getFeatureFlags } from '@/endpoints/feature-flag.server'
+
 import { NewTableContextProvider } from './flag-context.client'
-import { NEW_TABLE_COOKIE } from './flag-cookie'
 
 export async function InferenceFlagProvider({ children }: { children: ReactNode }) {
-  const cookieStore = await cookies()
-  const isNewTableEnabled = cookieStore.get(NEW_TABLE_COOKIE)?.value === '1'
+  const { isNewTableEnabled } = await getFeatureFlags()
 
   return <NewTableContextProvider isEnabled={isNewTableEnabled}>{children}</NewTableContextProvider>
 }
