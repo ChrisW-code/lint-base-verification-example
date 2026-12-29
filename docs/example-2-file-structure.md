@@ -19,18 +19,18 @@
 ## 看哪個檔
 
 - [src/app/deployment/_content/status-filter.client.tsx](../src/app/deployment/_content/status-filter.client.tsx) 是 `/deployment` 的內部元件。
-- [src/app/inference/page.tsx](../src/app/inference/page.tsx) 第 7 行跨 route import 了它。
+- [src/app/inference/\_content/inference-panel.client.tsx](../src/app/inference/_content/inference-panel.client.tsx) 第 6 行跨 route import 了它。
 - [src/components/BetaBadge.tsx](../src/components/BetaBadge.tsx) 檔名與 export 方式都不對。
 
 ## 自己驗證
 
 刪掉對應的 `oxlint-disable` 註解，再跑 `pnpm lint`。
 
-| demo | 檔案                           | rule                     | 寫錯了什麼                        |
-| ---- | ------------------------------ | ------------------------ | --------------------------------- |
-| 2    | `src/app/inference/page.tsx`   | `arch/import-boundaries` | import 另一個 route 的 `_content` |
-| 4    | `src/components/BetaBadge.tsx` | `arch/file-naming`       | 檔名不是 kebab-case               |
-| 5    | `src/components/BetaBadge.tsx` | `arch/no-default-export` | 用了 default export               |
+| demo | 檔案                                                    | rule                     | 寫錯了什麼                        |
+| ---- | ------------------------------------------------------- | ------------------------ | --------------------------------- |
+| 2    | `src/app/inference/_content/inference-panel.client.tsx` | `arch/import-boundaries` | import 另一個 route 的 `_content` |
+| 4    | `src/components/BetaBadge.tsx`                          | `arch/file-naming`       | 檔名不是 kebab-case               |
+| 5    | `src/components/BetaBadge.tsx`                          | `arch/no-default-export` | 用了 default export               |
 
 demo 2 的訊息：
 

@@ -90,11 +90,13 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `oxlint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，就會看到對應的 error；七行全刪是 7 個。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
 ```
-src/app/inference/page.tsx
-  1:1   error  'page.tsx' is a route entry and must stay a server component, but it starts with
-               'use client', which turns the whole route into client code. Remove the directive, keep
-               the data reading here ...   arch/client-suffix-directive
-  7:30  error  '@/app/deployment/_content/status-filter.client' is private to the route
+src/features/feature-flag/inference-flag-provider.tsx
+  2:25  error  'next/headers' only works on the server, but 'inference-flag-provider.tsx' is not named
+               *.server.*. Move the code that uses it into 'inference-flag-provider.server.tsx'
+               (starting with `import 'server-only'`) ...   arch/runtime-api-suffix
+
+src/app/inference/_content/inference-panel.client.tsx
+  6:30  error  '@/app/deployment/_content/status-filter.client' is private to the route
                'src/app/deployment': files in a _content folder may only be imported from inside that
                route's directory. Move the shared code to src/features/<domain>/ or src/components/
                ...   arch/import-boundaries

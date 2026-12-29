@@ -59,7 +59,9 @@ return document.cookie.includes('flag-new-table=1')
 
 寫對的那一邊，`new-table-toggle.client.tsx` 按下去只是呼叫 Server Action，自己不碰 cookie。
 
-寫錯的那一邊，`cookie-sync.ts` 就是前面那段 agent 會寫出來的 code。它沒有任何標記，代表沒有人決定過這個值該在 server 還是瀏覽器讀。`arch/runtime-api-suffix` 擋的就是這件事，改法有兩種：首屏需要這個值，就改在 server 讀；真的只在瀏覽器用，就在第一行加 `'use client'`。
+寫錯的那一邊還有一個 `inference-flag-provider.tsx`。它的內容和寫對的 provider 一樣，都在 server 用 `cookies()` 讀 cookie，只是檔名沒有 `.server`，也沒有 `import 'server-only'`。code 本身跑得動，但沒有任何東西說明它只能在 server 跑，之後 client 檔 import 它也不會有人擋。`arch/runtime-api-suffix` 會要求把它改名成 `inference-flag-provider.server.tsx`；改名之後，`arch/server-only-marker` 接著要求補上 `import 'server-only'`，`arch/import-boundaries` 開始擋 client 檔 import 它。
+
+`cookie-sync.ts` 則是前面那段 agent 會寫出來的 code。它沒有任何標記，代表沒有人決定過這個值該在 server 還是瀏覽器讀。`arch/runtime-api-suffix` 擋的就是這件事，改法有兩種：首屏需要這個值，就改在 server 讀；真的只在瀏覽器用，就在第一行加 `'use client'`。
 
 ## 自己驗證
 
@@ -78,11 +80,11 @@ return document.cookie.includes('flag-new-table=1')
 
 刪掉對應的 `oxlint-disable` 註解，再跑 `pnpm lint`。
 
-| demo | 檔案                                             | rule                           | 寫錯了什麼                           |
-| ---- | ------------------------------------------------ | ------------------------------ | ------------------------------------ |
-| 1    | `src/app/inference/page.tsx`                     | `arch/client-suffix-directive` | `page.tsx` 加了 `'use client'`       |
-| 3    | `src/features/feature-flag/flag-gate.client.tsx` | `arch/no-children-gate`        | cookie 讀到之前 `return null`        |
-| 7    | `src/features/feature-flag/cookie-sync.ts`       | `arch/runtime-api-suffix`      | 沒有標記的檔案用了 `document.cookie` |
+| demo | 檔案                                                    | rule                      | 寫錯了什麼                           |
+| ---- | ------------------------------------------------------- | ------------------------- | ------------------------------------ |
+| 1    | `src/features/feature-flag/inference-flag-provider.tsx` | `arch/runtime-api-suffix` | server 的 provider 沒有標 `.server`  |
+| 3    | `src/features/feature-flag/flag-gate.client.tsx`        | `arch/no-children-gate`   | cookie 讀到之前 `return null`        |
+| 7    | `src/features/feature-flag/cookie-sync.ts`              | `arch/runtime-api-suffix` | 沒有標記的檔案用了 `document.cookie` |
 
 ### 看實際後果
 

@@ -1,25 +1,11 @@
-/* oxlint-disable arch/client-suffix-directive -- demo 1: delete this line */
-'use client'
+import { InferenceFlagProvider } from '@/features/feature-flag/inference-flag-provider'
 
-import { useState } from 'react'
-
-// oxlint-disable-next-line arch/import-boundaries -- demo 2: delete this line
-import { StatusFilter } from '@/app/deployment/_content/status-filter.client'
-import { PageHeader } from '@/components/page-header'
-import BetaBadge from '@/components/BetaBadge'
-import { FlagGate } from '@/features/feature-flag/flag-gate.client'
+import { InferencePanel } from './_content/inference-panel.client'
 
 export default function InferencePage() {
-  const [requestCount, setRequestCount] = useState(0)
-
   return (
-    <FlagGate>
-      <PageHeader title="Inference" />
-      <BetaBadge />
-      <p>
-        <button onClick={() => setRequestCount(requestCount + 1)}>Send request</button> Sent: {requestCount}
-      </p>
-      <StatusFilter deploymentList={[{ id: 'inf-1', name: 'llama-prod', status: 'running' }]} />
-    </FlagGate>
+    <InferenceFlagProvider>
+      <InferencePanel />
+    </InferenceFlagProvider>
   )
 }
