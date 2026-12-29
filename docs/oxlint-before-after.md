@@ -24,7 +24,7 @@
 
 oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms。多出來的 66 ms 是載入 JS plugin 的成本：內建規則是 Rust 寫的，自訂規則仍然是 JavaScript，oxlint 要另外啟動一個 JS runtime 來跑。
 
-這個 repo 很小，所以上面的數字大部分是啟動時間，不是 lint 本身。它適合拿來估 hook 的等待時間，不適合拿來推估大型專案。[文章第 8 節](./lint-base-verification.md)在 2,484 檔專案上量的 ESLint 數字，還沒有用 oxlint 重量。
+這個 repo 很小，所以上面的數字大部分是啟動時間，不是 lint 本身。它適合拿來估 hook 的等待時間，不適合拿來推估大型專案。大型專案上的差距沒有量過。
 
 ## 改了什麼
 

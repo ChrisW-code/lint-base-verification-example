@@ -1,7 +1,7 @@
 # 把架構規則從 markdown 搬到 lint
 
 這個 repo 是一個小型 Next.js 16 app，示範給 coding agent 的架構規則可以用 lint rule 要求，不必一條一條寫進 `AGENTS.md`。
-lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測的原始紀錄與每個 run 的 diff 保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint/results)。
+lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 節 agent 實測的原始紀錄與每個 run 的 diff 保存在 [`experiment-md-vs-lint` tag](https://github.com/ChrisW-code/lint-base-verification-example/tree/experiment-md-vs-lint/results)。
 
 ## 1. 一頁結論
 
@@ -9,7 +9,7 @@ lint 耗時的數字來自 [bench.json](./bench.json)；第 5 節 agent 實測�
 - **看得到它在作用**：app 裡故意留了七處寫錯的地方，用 `oxlint-disable` 壓住。刪掉註解再跑 `pnpm lint` 就會報錯，每條訊息寫明怎麼修。另外有一個寫對的 server provider，可以直接在上面試規則。
 - **agent 只靠 lint 就寫對**：只給 201 字的 `AGENTS.md` 加上 lint，Sonnet 5.5 做三題會誘發違規的任務各 3 次，9 個 run 全部零違規、build 通過、首屏 HTML 正確。其中 3 次 agent 先寫出 children gate，被 hook 擋下後改正。
 - **文字規則過期時 agent 會照著錯**：把 `AGENTS.md` 的三條規則換成舊版後，9 個 run 有 6 個違規；同一份過期文件加上 lint，剩 1 個。
-- **時間成本很小**：在一個 2,484 檔的 production Next.js app 上，前六條規則讓整包 lint 多約 0.3 秒，單檔 lint 約 0.25 秒。
+- **時間成本很小**：在這個 repo 上，整包 lint 約 0.13 秒，agent 每次編輯後的單檔 lint 約 0.1 秒。
 - **兩個邊界**：hook 是回饋不是關卡，CI 的 lint 必須是 required check；lint 表達不了的判斷仍然要留在 `AGENTS.md`。
 
 ## 2. 問題
@@ -194,18 +194,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 ### lint 時間
 
-在一個 2,484 檔的 production Next.js app 上，量 5 次取中位數（Apple M3 Pro，[bench.json](./bench.json)）。這些數字是用 ESLint 量的；這個 repo 後來換成 oxlint（見 [oxlint-before-after.md](./oxlint-before-after.md)），量測用的 script 已經移除，這個專案也還沒有用 oxlint 重量：
+在這個 repo（`src/` 下 19 個檔）上用 oxlint 量，5 輪、每輪 15 次取中位數，再取 5 輪的平均（Apple M3 Pro，[bench-linters.json](./bench-linters.json)）：
 
-| 量測 | 中位數 |
+| 量測 | 時間 |
 | --- | --- |
-| 只 parse | 2,722.1 ms |
-| parse + 六條 `arch/*` | 3,036.0 ms |
-| 再加 typescript-eslint recommended | 3,561.2 ms |
-| 六條規則的 handler 時間合計 | 25.0 ms |
-| 單檔 lint（新行程） | 253.1 ms |
+| 整個專案，只跑內建規則 | 63 ms |
+| 整個專案，加上八條 `arch/*` | 129 ms |
+| 單一檔案（新行程） | 100 ms |
 
-- 六條規則讓整包 lint 多 313.9 ms，其中規則 handler 佔 25.0 ms；其餘差額 bench 沒有拆解。
+- 八條規則讓整包 lint 多 66 ms，這是載入 JS plugin 的成本。
 - 八條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
+- 這個 repo 很小，數字大部分是啟動時間，不能用來推估大型專案。和 ESLint 的比較見 [oxlint-before-after.md](./oxlint-before-after.md)。
 
 ### CI 時間
 
@@ -218,7 +217,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 | `build` | 29 秒 | `pnpm typecheck` 1 秒，`pnpm build` 4 秒 |
 
 - 這個規模下 job 時間幾乎都花在 checkout、setup、install，lint 本身只有 1 秒。
-- 有意義的時間證據是上表 2,484 檔 app 的本機量測。
 
 ### token
 
@@ -232,43 +230,29 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 - `no-children-gate` 只檢查以 `'use client'` 開頭（或檔名有 `.client`）的檔案。
 - `no-children-gate` 是語法層級的檢查：收合開關的 `{open && children}` 也會被擋，agent 因此改用 `hidden` 屬性，這是規則邊界造成的設計改變，不一定是改善。
 - 「lint 在文件過期時較穩」來自 9 個 run 中的 8 個，同一題的 3 個 run 裡就有 1 個失敗。
-- production app 的違規數是把規則原樣套上去的結果，而且是在規則還要求每個 client 檔都叫 `.client` 時量的。現在後綴不強制，`client-suffix-directive` 與 `no-children-gate` 的數字需要重新量。
 
 ## 8. 導入建議
 
-對象：pnpm + Nx + Next.js monorepo，自訂 ESLint rule 已經以檔案形式放在共用 config package，且 PostToolUse hook 已經在跑 lint。
-
-### 依現況違規數分批
-
-| rule | 現況違規數 | 建議 |
-| --- | --- | --- |
-| `arch/server-only-marker` | 0 | 直接 `error`。注意它只檢查 `.server` 檔，0 可能只代表目前沒有這種檔名 |
-| `arch/file-naming` | 58 | 先修完再設 `error` |
-| `arch/no-default-export` | 209 | 先 `warn` 或以 baseline 凍結既有違規，新檔案 `error` |
-| `arch/import-boundaries` | 280 | 同上；bench 沒有拆出四種子情況各佔多少，導入前先拆 |
-| `arch/client-suffix-directive` | 1,798（舊版規則） | 這是規則還要求 `.client` 後綴時的數字。現在只檢查 route entry 與已經叫 `.client` 的檔案，導入前重新量 |
-| `arch/no-children-gate` | 0（舊版規則） | 量的時候只看 `.client` 檔，所以這個 0 沒有意義。現在也看 `'use client'` 的檔案，導入前重新量 |
-
 ### 違規數多的規則怎麼分階段導入
 
-這一節原本是為 `.client` 命名遷移寫的。後綴改成不強制之後不需要那次遷移，但同樣的步驟適用於任何現況違規數多的規則。
+把規則搬到既有專案時，現況違規數多的規則可以照下面的步驟導入。
 
 1. 全域先設 `warn`，確認團隊接受這條規則；節目中「太早灌水泥」的提醒適用於此。
-2. 用 flat config 的 `files` 逐目錄升為 `error`，從新 feature 或違規最少的目錄開始。
-3. 既有違規用 ESLint 的 bulk suppressions（`--suppress-all`，寫入 `eslint-suppressions.json`）凍結，只擋新增；修正用 codemod 一次處理一個目錄。
+2. 用設定檔的 `overrides` 逐目錄升為 `error`，從新 feature 或違規最少的目錄開始。
+3. 既有違規先凍結成 baseline，只擋新增；修正用 codemod 一次處理一個目錄。
 4. 全部目錄完成後移除 per-directory 設定，全域 `error`。
 
 ### hook 之上還需要關卡
 
 - 第 5 節有 1 個 run 被擋 5 次仍帶著 9 個違規結束。hook 在檔案寫入後才執行，只能回饋。
-- CI 的 lint job 必須是 required check（例如 `nx affected -t lint`，不允許失敗），或在 commit 前有等價的檢查。
+- CI 的 lint job 必須是 required check（不允許失敗），或在 commit 前有等價的檢查。
 
 ### hook 跑什麼
 
 | 放在 hook | 放在 CI |
 | --- | --- |
 | 只需單檔 AST 的規則（本文八條都是） | 整個專案的 lint |
-| 單檔約 0.25 秒的量級 | 需要型別資訊的規則、`tsc`、`next build` |
+| 單檔約 0.1 秒的量級 | 需要型別資訊的規則、`tsc`、`next build` |
 | 只輸出 error，訊息寫明修法 | 伺服器 HTML 或 e2e 這類行為檢查 |
 
 ### `AGENTS.md` 的去留
