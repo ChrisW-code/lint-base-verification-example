@@ -22,3 +22,4 @@ export const plugin = {
 }
 
 export const archRules = Object.fromEntries(Object.keys(plugin.rules).map((name) => [`arch/${name}`, 'error']))
+export default plugin

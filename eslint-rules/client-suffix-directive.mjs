@@ -22,10 +22,10 @@ export default {
       Program(node) {
         const hasDirective = node.body.some((statement) => statement.directive === 'use client')
         if (CLIENT_FILE.test(basename) && !hasDirective) {
-          context.report({ node, loc: { line: 1, column: 0 }, messageId: 'missingDirective', data: { basename } })
+          context.report({ node: node.body[0] ?? node, messageId: 'missingDirective', data: { basename } })
         }
         if (ROUTE_ENTRY_FILE.test(basename) && hasDirective) {
-          context.report({ node, loc: { line: 1, column: 0 }, messageId: 'clientRouteEntry', data: { basename } })
+          context.report({ node: node.body[0] ?? node, messageId: 'clientRouteEntry', data: { basename } })
         }
       },
     }

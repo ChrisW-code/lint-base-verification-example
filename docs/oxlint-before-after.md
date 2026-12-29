@@ -1,0 +1,77 @@
+# 從 ESLint 換到 oxlint：before 和 after
+
+規則越加越多，lint 就越慢。這個 repo 把 `pnpm lint` 和每次編輯後的 hook 從 ESLint 換成 [oxlint](https://oxc.rs/docs/guide/usage/linter)，八條 `arch/*` 規則的程式碼原封不動沿用。
+
+## 結果
+
+在這個 repo（`src/` 下 19 個檔）上，每個指令先暖機 1 次，再跑 15 次取中位數。機器是 Apple M3 Pro，ESLint 9.39.5，oxlint 1.100.0。
+
+| 量測 | before：ESLint | after：oxlint | 倍數 |
+| --- | --- | --- | --- |
+| 整個專案（`pnpm lint`） | 547 ms | 127 ms | 4.3 倍 |
+| 單一檔案（agent 每次編輯後的 hook） | 377 ms | 98 ms | 3.8 倍 |
+
+兩邊抓到的問題相同：
+
+| | ESLint | oxlint |
+| --- | --- | --- |
+| `pnpm lint` | 0 個 error | 0 個 error |
+| `pnpm lint:demo` | 7 個 error | 同樣的 7 個 error |
+
+每一次的原始數據在 [bench-linters.json](./bench-linters.json)。`pnpm bench:linters` 會重跑並覆寫這個檔。
+
+## 時間花在哪裡
+
+oxlint 只跑內建規則時是 60 ms，加上八條 `arch/*` 之後是 127 ms。多出來的 67 ms 是載入 JS plugin 的成本：內建規則是 Rust 寫的，自訂規則仍然是 JavaScript，oxlint 要另外啟動一個 JS runtime 來跑。
+
+這個 repo 很小，所以上面的數字大部分是啟動時間，不是 lint 本身。它適合拿來估 hook 的等待時間，不適合拿來推估大型專案。[文章第 8 節](./lint-base-verification.md)在 2,484 檔專案上量的 ESLint 數字，還沒有用 oxlint 重量。
+
+## 改了什麼
+
+| 項目 | before | after |
+| --- | --- | --- |
+| 設定檔 | `eslint.config.mjs` | [.oxlintrc.json](../.oxlintrc.json) |
+| `pnpm lint` | `eslint src` | `oxlint src` |
+| `pnpm lint:demo` | `eslint src --no-inline-config` | [scripts/lint-demo.mjs](../scripts/lint-demo.mjs) |
+| 編輯後的 hook | 呼叫 `eslint` | 呼叫 `oxlint` |
+| 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，用 `jsPlugins` 載入 |
+| 第三方規則 | `@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` | oxlint 內建的 `typescript`、`nextjs`、`react` plugin |
+
+設定檔是先用 `npx @oxlint/migrate` 從 `eslint.config.mjs` 轉出來，再手動整理成一層。自訂規則不會被自動搬過去，要自己加一行：
+
+```json
+{
+  "jsPlugins": ["./eslint-rules/index.mjs"]
+}
+```
+
+`eslint-rules/index.mjs` 只多了一行 `export default plugin`，因為 oxlint 讀的是 default export。
+
+## 搬的時候遇到的兩件事
+
+### 1. 報在第 1 行第 0 欄的錯誤，壓不住
+
+三條檢查「整個檔案」的規則（`file-naming`、`client-suffix-directive`、`server-only-marker`）原本把錯誤報在第 1 行第 0 欄。檔案第一行的 `/* eslint-disable ... */` 在 ESLint 壓得住這個位置，在 oxlint 壓不住，因為註解本身也是從第 0 欄開始。
+
+現在改成報在檔案的第一個 statement 上，兩個 linter 的行為就一致了。
+
+### 2. oxlint 沒有 `--no-inline-config`
+
+`pnpm lint:demo` 原本靠這個旗標無視所有 `eslint-disable`。oxlint 沒有對應的旗標，所以改用一支 script：把 `src/` 複製到暫存目錄，把帶有 `demo N` 的 `eslint-disable` 註解清空（行數不變），再對那份複本跑 oxlint。
+
+`eslint-disable` 註解本身不用改，oxlint 認得。
+
+## 還留著 ESLint 的地方
+
+ESLint 沒有從 `devDependencies` 移除，原因有兩個：
+
+- 規則的 152 個測試用的是 ESLint 的 `RuleTester`。
+- `pnpm lint:eslint` 和 `eslint.config.mjs` 留著，上面的 before 數字才能重跑。
+
+要完全拿掉 ESLint，得把測試改用 oxlint 的 `RuleTester`（`oxlint/plugins-dev`），這次沒有做。
+
+## 要知道的限制
+
+- **JS plugin 還是 alpha**。oxlint 的文件寫明它不受 semver 保障，升級時 API 可能會變。
+- **不是每條規則都有對應**。migrate 工具回報 6 條沒有搬過去，包含 `@next/next/no-location-assign-relative-destination`（oxlint 還沒實作）、`react-hooks/config`、`no-dupe-args`、`no-octal`（不會實作），以及還在實驗階段的 `no-undef`。
+- **需要型別資訊的規則不能用 JS plugin 寫**。這個 repo 的八條規則只看 AST 和檔名，所以沒有影響。

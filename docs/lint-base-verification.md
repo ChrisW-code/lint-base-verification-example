@@ -115,7 +115,7 @@ src/features/feature-flag/flag-gate.client.tsx
 
 錯誤訊息就是給 agent 的 context：它只在違規發生的那一刻出現，而且說明修法，不佔每個 session 的固定 context。
 
-agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行 `ESLint found errors in <檔案>. Fix them before continuing:`。
+agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行 `oxlint found errors in <檔案>. Fix them before continuing:`。
 
 ## 5. agent 實測
 

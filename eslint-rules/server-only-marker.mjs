@@ -22,7 +22,7 @@ export default {
           (statement) => statement.type === 'ImportDeclaration' && statement.source.value === 'server-only',
         )
         if (!hasMarker) {
-          context.report({ node, loc: { line: 1, column: 0 }, messageId: 'missingMarker', data: { basename } })
+          context.report({ node: node.body[0] ?? node, messageId: 'missingMarker', data: { basename } })
         }
       },
     }

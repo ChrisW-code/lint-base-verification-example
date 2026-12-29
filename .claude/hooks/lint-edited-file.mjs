@@ -11,12 +11,12 @@ if (!/^src\/.+\.tsx?$/.test(relativePath.split(path.sep).join('/')) || !existsSy
   process.exit(0)
 }
 
-const eslint = spawnSync(path.join(projectDir, 'node_modules/.bin/eslint'), ['--quiet', relativePath], {
+const oxlint = spawnSync(path.join(projectDir, 'node_modules/.bin/oxlint'), ['--quiet', relativePath], {
   cwd: projectDir,
   encoding: 'utf8',
 })
 
-if (eslint.status === 0) process.exit(0)
+if (oxlint.status === 0) process.exit(0)
 
-process.stderr.write(`ESLint found errors in ${relativePath}. Fix them before continuing:\n${eslint.stdout}${eslint.stderr}`)
+process.stderr.write(`oxlint found errors in ${relativePath}. Fix them before continuing:\n${oxlint.stdout}${oxlint.stderr}`)
 process.exit(2)

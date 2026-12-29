@@ -21,16 +21,15 @@ export default {
 
     return {
       Program(node) {
-        const loc = { line: 1, column: 0 }
         if (!KEBAB_BASENAME.test(basename)) {
           const suggested = basename
             .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
             .replace(/[_\s]+/g, '-')
             .toLowerCase()
-          context.report({ node, loc, messageId: 'notKebab', data: { basename, suggested } })
+          context.report({ node: node.body[0] ?? node, messageId: 'notKebab', data: { basename, suggested } })
         }
         if (parentFolder === '_content' && INDEX_FILE.test(basename)) {
-          context.report({ node, loc, messageId: 'contentIndex', data: { basename } })
+          context.report({ node: node.body[0] ?? node, messageId: 'contentIndex', data: { basename } })
         }
       },
     }
