@@ -231,37 +231,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 - `no-children-gate` 是語法層級的檢查：收合開關的 `{open && children}` 也會被擋，agent 因此改用 `hidden` 屬性，這是規則邊界造成的設計改變，不一定是改善。
 - 「lint 在文件過期時較穩」來自 9 個 run 中的 8 個，同一題的 3 個 run 裡就有 1 個失敗。
 
-## 8. 導入建議
-
-### 違規數多的規則怎麼分階段導入
-
-把規則搬到既有專案時，現況違規數多的規則可以照下面的步驟導入。
-
-1. 全域先設 `warn`，確認團隊接受這條規則；節目中「太早灌水泥」的提醒適用於此。
-2. 用設定檔的 `overrides` 逐目錄升為 `error`，從新 feature 或違規最少的目錄開始。
-3. 既有違規先凍結成 baseline，只擋新增；修正用 codemod 一次處理一個目錄。
-4. 全部目錄完成後移除 per-directory 設定，全域 `error`。
-
-### hook 之上還需要關卡
-
-- 第 5 節有 1 個 run 被擋 5 次仍帶著 9 個違規結束。hook 在檔案寫入後才執行，只能回饋。
-- CI 的 lint job 必須是 required check（不允許失敗），或在 commit 前有等價的檢查。
-
-### hook 跑什麼
-
-| 放在 hook | 放在 CI |
-| --- | --- |
-| 只需單檔 AST 的規則（本文八條都是） | 整個專案的 lint |
-| 單檔約 0.1 秒的量級 | 需要型別資訊的規則、`tsc`、`next build` |
-| 只輸出 error，訊息寫明修法 | 伺服器 HTML 或 e2e 這類行為檢查 |
-
-### `AGENTS.md` 的去留
-
-- 可以刪：已有對應 `error` 規則的條文與其正反例（命名、export 形式、import 邊界、`'use client'` 放哪裡）。刪除本身也降低過期風險：第 5 節過期文件的失敗來自文件，不是來自 agent。
-- 必須留：意圖與原因（首次渲染留在伺服器、資料夾表達歸屬）、新檔案放哪裡的決策流程、lint 表達不了的判斷（哪些資料算 domain）、指令與工作流程。
-- 留下的文字仍然無法被確定性地檢查，這部分沒有解法，只能靠審閱與定期清理。
-
-## 9. 自己跑
+## 8. 自己跑
 
 需要 Node.js 24 以上與 pnpm（測試直接 import `.ts` 檔，靠 Node 內建的型別移除）。
 
