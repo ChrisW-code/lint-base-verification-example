@@ -8,8 +8,7 @@ export const noChildrenGate = {
     docs: { description: 'A client component that receives children must render them on every return path' },
     schema: [],
     messages: {
-      gate:
-        'This client component receives `children` but this return path does not render them, so the first render is blocked on client-side state. Render `children` on every return path. If the decision depends on data, make it on the server: let an async server component or layout read the data and pass it down as props (or choose there what to render) instead of gating in a client component.',
+      gate: 'This client component receives `children` but this return path does not render them, so the first render is blocked on client-side state. Render `children` on every return path. If the decision depends on data, make it on the server: let an async server component or layout read the data and pass it down as props (or choose there what to render) instead of gating in a client component.',
     },
   },
   create(context) {

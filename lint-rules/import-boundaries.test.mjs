@@ -30,10 +30,19 @@ ruleTester.run('import-boundaries', rule, {
     },
     { filename: '/repo/src/app/new-route/page.tsx', code: `import { A } from './_content/new-route-content'` },
     { filename: '/repo/src/app/page.tsx', code: `import { A } from '@/features/auth/components/user-badge'` },
-    { filename: '/repo/src/features/auth/components/user-badge.tsx', code: `import { A } from '@/components/page-header'` },
+    {
+      filename: '/repo/src/features/auth/components/user-badge.tsx',
+      code: `import { A } from '@/components/page-header'`,
+    },
     { filename: '/repo/src/features/billing/plan.ts', code: `import { A } from '@/features/auth/session.server'` },
-    { filename: '/repo/src/components/a.tsx', code: `import { A } from '@/libs/format'\nimport { B } from '@/hooks/use-b'` },
-    { filename: '/repo/src/endpoints/inference.server.ts', code: `import type { A } from './deployment.server'\nimport { b } from '@/libs/env.server'` },
+    {
+      filename: '/repo/src/components/a.tsx',
+      code: `import { A } from '@/libs/format'\nimport { B } from '@/hooks/use-b'`,
+    },
+    {
+      filename: '/repo/src/endpoints/inference.server.ts',
+      code: `import type { A } from './deployment.server'\nimport { b } from '@/libs/env.server'`,
+    },
     { filename: '/repo/src/components/a.tsx', code: `import { A } from '../libs/format'\nimport React from 'react'` },
     { filename: '/repo/tools/script.ts', code: `import { A } from '../../anything'` },
   ],
@@ -66,7 +75,12 @@ ruleTester.run('import-boundaries', rule, {
     {
       filename: '/repo/src/app/inference/_content/inference-content.tsx',
       code: `import { DeploymentTable } from '@/app/deployment/_content/deployment-table'`,
-      errors: [{ messageId: 'contentPrivate', data: { specifier: '@/app/deployment/_content/deployment-table', owner: 'src/app/deployment' } }],
+      errors: [
+        {
+          messageId: 'contentPrivate',
+          data: { specifier: '@/app/deployment/_content/deployment-table', owner: 'src/app/deployment' },
+        },
+      ],
     },
     {
       filename: '/repo/src/app/inference/page.tsx',
@@ -81,7 +95,13 @@ ruleTester.run('import-boundaries', rule, {
     {
       filename: '/repo/src/features/auth/components/user-badge.tsx',
       code: `import { DeploymentTable } from '@/app/deployment/_content/deployment-table'`,
-      errors: [{ messageId: 'contentPrivate' }, { messageId: 'layerDirection', data: { specifier: '@/app/deployment/_content/deployment-table', from: 'features', to: 'app' } }],
+      errors: [
+        { messageId: 'contentPrivate' },
+        {
+          messageId: 'layerDirection',
+          data: { specifier: '@/app/deployment/_content/deployment-table', from: 'features', to: 'app' },
+        },
+      ],
     },
     ...[
       ['components', 'features'],
@@ -109,7 +129,12 @@ ruleTester.run('import-boundaries', rule, {
     {
       filename: '/repo/src/app/deployment/_content/deployment-content.tsx',
       code: `import { PageHeader } from '../../../components/page-header'`,
-      errors: [{ messageId: 'deepRelative', data: { specifier: '../../../components/page-header', alias: '@/components/page-header' } }],
+      errors: [
+        {
+          messageId: 'deepRelative',
+          data: { specifier: '../../../components/page-header', alias: '@/components/page-header' },
+        },
+      ],
     },
     {
       filename: '/repo/src/features/auth/components/user-badge.tsx',

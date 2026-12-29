@@ -8,14 +8,32 @@ ruleTester.run('no-children-gate', rule, {
     { filename, code: `export function Shell({ children }) { return <div>{children}</div> }` },
     { filename, code: `export const Shell = ({ children }) => <>{children}</>` },
     { filename, code: `export function Shell(props) { return <div>{props.children}</div> }` },
-    { filename, code: `export function Shell({ children, open }) { if (open) { return <aside>{children}</aside> } return <div>{children}</div> }` },
-    { filename, code: `export function Shell({ children, title }) { return <div>{title && <h1>{title}</h1>}{children}</div> }` },
-    { filename, code: `export function Shell({ children, ready }) { return ready ? <b>{children}</b> : <i>{children}</i> }` },
+    {
+      filename,
+      code: `export function Shell({ children, open }) { if (open) { return <aside>{children}</aside> } return <div>{children}</div> }`,
+    },
+    {
+      filename,
+      code: `export function Shell({ children, title }) { return <div>{title && <h1>{title}</h1>}{children}</div> }`,
+    },
+    {
+      filename,
+      code: `export function Shell({ children, ready }) { return ready ? <b>{children}</b> : <i>{children}</i> }`,
+    },
     { filename, code: `export function Shell({ children: content }) { return <div>{content}</div> }` },
-    { filename, code: `export function Provider({ children }) { return <Ctx.Provider value={1}>{children}</Ctx.Provider> }` },
-    { filename, code: `export function Shell({ children }) { useEffect(() => { return () => {} }, []); const list = [1].map((n) => { return n }); return <div>{children}</div> }` },
+    {
+      filename,
+      code: `export function Provider({ children }) { return <Ctx.Provider value={1}>{children}</Ctx.Provider> }`,
+    },
+    {
+      filename,
+      code: `export function Shell({ children }) { useEffect(() => { return () => {} }, []); const list = [1].map((n) => { return n }); return <div>{children}</div> }`,
+    },
     { filename, code: `export function Badge({ label }) { if (!label) return null; return <span>{label}</span> }` },
-    { filename, code: `export function Badge(props) { if (!props.label) return null; return <span>{props.label}</span> }` },
+    {
+      filename,
+      code: `export function Badge(props) { if (!props.label) return null; return <span>{props.label}</span> }`,
+    },
     {
       filename: '/repo/src/app/layout.tsx',
       code: `export default function Layout({ children, ready }) { if (!ready) return null; return <div>{children}</div> }`,

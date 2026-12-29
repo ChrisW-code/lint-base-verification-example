@@ -8,13 +8,13 @@
 
 ## 規則
 
-| rule | 檢查什麼 |
-| --- | --- |
-| `arch/import-boundaries` | `app/<route>/_content/` 裡的檔案只能被同一個 route import |
+| rule                     | 檢查什麼                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `arch/import-boundaries` | `app/<route>/_content/` 裡的檔案只能被同一個 route import                     |
 | `arch/import-boundaries` | 依賴方向固定：`app` → `features` → `components`；`endpoints` 不 import 前三者 |
-| `arch/import-boundaries` | 不能用爬兩層以上的相對路徑（`../../`），改用 `@/` |
-| `arch/file-naming` | 檔名一律 kebab-case |
-| `arch/no-default-export` | 元件用 named export，Next 的保留檔（`page.tsx` 等）除外 |
+| `arch/import-boundaries` | 不能用爬兩層以上的相對路徑（`../../`），改用 `@/`                             |
+| `arch/file-naming`       | 檔名一律 kebab-case                                                           |
+| `arch/no-default-export` | 元件用 named export，Next 的保留檔（`page.tsx` 等）除外                       |
 
 ## 看哪個檔
 
@@ -26,11 +26,11 @@
 
 刪掉對應的 `oxlint-disable` 註解，再跑 `pnpm lint`。
 
-| demo | 檔案 | rule | 寫錯了什麼 |
-| --- | --- | --- | --- |
-| 2 | `src/app/inference/page.tsx` | `arch/import-boundaries` | import 另一個 route 的 `_content` |
-| 4 | `src/components/BetaBadge.tsx` | `arch/file-naming` | 檔名不是 kebab-case |
-| 5 | `src/components/BetaBadge.tsx` | `arch/no-default-export` | 用了 default export |
+| demo | 檔案                           | rule                     | 寫錯了什麼                        |
+| ---- | ------------------------------ | ------------------------ | --------------------------------- |
+| 2    | `src/app/inference/page.tsx`   | `arch/import-boundaries` | import 另一個 route 的 `_content` |
+| 4    | `src/components/BetaBadge.tsx` | `arch/file-naming`       | 檔名不是 kebab-case               |
+| 5    | `src/components/BetaBadge.tsx` | `arch/no-default-export` | 用了 default export               |
 
 demo 2 的訊息：
 

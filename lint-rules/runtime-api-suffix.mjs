@@ -10,7 +10,10 @@ const NEXT_SERVER_ENTRY_FILE = /^(page|layout|template|default|route|proxy|middl
 export const runtimeApiSuffix = {
   meta: {
     type: 'problem',
-    docs: { description: "Browser-only APIs need a 'use client' file; server-only APIs and Server Actions need a *.server.* file" },
+    docs: {
+      description:
+        "Browser-only APIs need a 'use client' file; server-only APIs and Server Actions need a *.server.* file",
+    },
     schema: [],
     messages: {
       browserApiOutsideClient:

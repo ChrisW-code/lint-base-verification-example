@@ -5,8 +5,14 @@ const hot = '/repo/src/features/snow/snow-sim.hot.ts'
 
 ruleTester.run('no-alloc-in-hot', rule, {
   valid: [
-    { filename: '/repo/src/features/snow/snowfield.client.ts', code: `export const start = () => ({ pile: new Uint8Array(8) })` },
-    { filename: hot, code: `const COLORS = ['#fff', '#000']\nconst LIMITS = { max: 3 }\nconst pile = new Uint8Array(8)` },
+    {
+      filename: '/repo/src/features/snow/snowfield.client.ts',
+      code: `export const start = () => ({ pile: new Uint8Array(8) })`,
+    },
+    {
+      filename: hot,
+      code: `const COLORS = ['#fff', '#000']\nconst LIMITS = { max: 3 }\nconst pile = new Uint8Array(8)`,
+    },
     { filename: hot, code: `export const radius = (mass: number) => Math.sqrt(mass / Math.PI)` },
     {
       filename: hot,

@@ -60,7 +60,8 @@ export const noAllocInHot = {
       ForOfStatement: (node) => report(node, 'The iterator of `for...of`'),
       CallExpression(node) {
         const { callee } = node
-        if (callee.type !== 'MemberExpression' || callee.computed || !ALLOCATING_METHOD.has(callee.property.name)) return
+        if (callee.type !== 'MemberExpression' || callee.computed || !ALLOCATING_METHOD.has(callee.property.name))
+          return
         report(node, `\`.${callee.property.name}()\``)
       },
     }

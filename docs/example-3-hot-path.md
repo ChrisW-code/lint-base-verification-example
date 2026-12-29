@@ -16,10 +16,10 @@
 
 ## 看哪個檔
 
-| 檔案 | 什麼時候跑 | 做什麼 |
-| --- | --- | --- |
-| [snow-sim.hot.ts](../src/features/snow/snow-sim.hot.ts) | 每一幀 | 模擬與繪圖。資料全放在事先配置好的 typed array |
-| [snowfield.client.ts](../src/features/snow/snowfield.client.ts) | 啟動、resize、使用者操作時 | 配置記憶體、建 DOM、掛事件 |
+| 檔案                                                            | 什麼時候跑                 | 做什麼                                         |
+| --------------------------------------------------------------- | -------------------------- | ---------------------------------------------- |
+| [snow-sim.hot.ts](../src/features/snow/snow-sim.hot.ts)         | 每一幀                     | 模擬與繪圖。資料全放在事先配置好的 typed array |
+| [snowfield.client.ts](../src/features/snow/snowfield.client.ts) | 啟動、resize、使用者操作時 | 配置記憶體、建 DOM、掛事件                     |
 
 ## 自己驗證
 
@@ -37,15 +37,15 @@ or store the data in a preallocated typed array.
 
 `pnpm dev` 打開首頁。右上角的浮動面板有降雪速度、Reset 與 Monitor 開關；Monitor 打開時每半秒更新一次。
 
-| 欄位 | 意思 |
-| --- | --- |
-| FPS | 畫面實際的更新頻率 |
+| 欄位                     | 意思                                                        |
+| ------------------------ | ----------------------------------------------------------- |
+| FPS                      | 畫面實際的更新頻率                                          |
 | Frame work / Budget used | 雪景每一幀花的 JS 時間，以及佔 60 fps 預算（16.7 ms）的比例 |
-| Worst frame | 最近半秒內最慢的一幀 |
-| Slow frames | 間隔超過 25 ms 才出現的幀數，累計 |
-| Long tasks | 主執行緒被佔住超過 50 ms 的次數，累計 |
-| GC runs seen | 觀察到的垃圾回收次數，累計 |
-| JS heap | JS 使用的記憶體，只有 Chromium 系瀏覽器會顯示 |
+| Worst frame              | 最近半秒內最慢的一幀                                        |
+| Slow frames              | 間隔超過 25 ms 才出現的幀數，累計                           |
+| Long tasks               | 主執行緒被佔住超過 50 ms 的次數，累計                       |
+| GC runs seen             | 觀察到的垃圾回收次數，累計                                  |
+| JS heap                  | JS 使用的記憶體，只有 Chromium 系瀏覽器會顯示               |
 
 頁面沒有 API 可以直接問「剛剛有沒有 GC」。這裡的做法是每半秒丟一個用完即棄的物件給 `FinalizationRegistry`，它被回收時就代表剛發生過一次 GC。所以數字是下限，而且包含面板自己造成的回收。
 

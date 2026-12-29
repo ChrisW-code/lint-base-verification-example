@@ -6,16 +6,16 @@
 
 在這個 repo（`src/` 下 19 個檔）上，每個指令先暖機 1 次，再跑 5 輪，每輪 15 次取中位數，下表是 5 輪中位數的平均。機器是 Apple M3 Pro，ESLint 9.39.5，oxlint 1.100.0。
 
-| 量測 | before：ESLint | after：oxlint | 倍數 |
-| --- | --- | --- | --- |
-| 整個專案（`pnpm lint`） | 566 ms | 129 ms | 4.4 倍 |
-| 單一檔案（agent 每次編輯後的 hook） | 382 ms | 100 ms | 3.8 倍 |
+| 量測                                | before：ESLint | after：oxlint | 倍數   |
+| ----------------------------------- | -------------- | ------------- | ------ |
+| 整個專案（`pnpm lint`）             | 566 ms         | 129 ms        | 4.4 倍 |
+| 單一檔案（agent 每次編輯後的 hook） | 382 ms         | 100 ms        | 3.8 倍 |
 
 兩邊抓到的問題相同：
 
-| | ESLint | oxlint |
-| --- | --- | --- |
-| `pnpm lint` | 0 個 error | 0 個 error |
+|                            | ESLint     | oxlint            |
+| -------------------------- | ---------- | ----------------- |
+| `pnpm lint`                | 0 個 error | 0 個 error        |
 | 拿掉 7 處 disable 註解之後 | 7 個 error | 同樣的 7 個 error |
 
 每一次的原始數據在 [bench-linters.json](./bench-linters.json)。這是一次性的量測，量的 script 沒有留在 repo 裡。
@@ -28,16 +28,16 @@ oxlint 只跑內建規則時是 63 ms，加上八條 `arch/*` 之後是 129 ms�
 
 ## 改了什麼
 
-| 項目 | before | after |
-| --- | --- | --- |
-| 設定檔 | `eslint.config.mjs` | [.oxlintrc.json](../.oxlintrc.json) |
-| `pnpm lint` | `eslint src` | `oxlint src` |
-| `pnpm lint:demo` | `eslint src --no-inline-config` | 移除 |
-| 壓住違規的註解 | `eslint-disable` | `oxlint-disable` |
-| 編輯後的 hook | 呼叫 `eslint` | 呼叫 `oxlint` |
-| 自訂規則 | `eslint-rules/*.mjs` | 同一批檔案，資料夾改名為 `lint-rules/`，用 `jsPlugins` 載入 |
-| 規則的測試 | ESLint 的 `RuleTester` | oxlint 的 `RuleTester` |
-| 第三方規則 | `@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` | oxlint 內建的 `typescript`、`nextjs`、`react` plugin |
+| 項目             | before                                                                                     | after                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| 設定檔           | `eslint.config.mjs`                                                                        | [.oxlintrc.json](../.oxlintrc.json)                         |
+| `pnpm lint`      | `eslint src`                                                                               | `oxlint src`                                                |
+| `pnpm lint:demo` | `eslint src --no-inline-config`                                                            | 移除                                                        |
+| 壓住違規的註解   | `eslint-disable`                                                                           | `oxlint-disable`                                            |
+| 編輯後的 hook    | 呼叫 `eslint`                                                                              | 呼叫 `oxlint`                                               |
+| 自訂規則         | `eslint-rules/*.mjs`                                                                       | 同一批檔案，資料夾改名為 `lint-rules/`，用 `jsPlugins` 載入 |
+| 規則的測試       | ESLint 的 `RuleTester`                                                                     | oxlint 的 `RuleTester`                                      |
+| 第三方規則       | `@eslint/js`、`typescript-eslint`、`@next/eslint-plugin-next`、`eslint-plugin-react-hooks` | oxlint 內建的 `typescript`、`nextjs`、`react` plugin        |
 
 設定檔是先用 `npx @oxlint/migrate` 從 `eslint.config.mjs` 轉出來，再手動整理成一層。自訂規則不會被自動搬過去，要自己加一行：
 

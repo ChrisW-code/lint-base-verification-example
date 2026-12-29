@@ -2,11 +2,11 @@
 
 用更正確的方式維護意圖
 
-| example                                                      | 說明                                         | 範例 code                                                |
-| ------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------- |
+| example                                                      | 說明                                   | 範例 code                                                |
+| ------------------------------------------------------------ | -------------------------------------- | -------------------------------------------------------- |
 | [Server 和 client 的作用域](docs/example-1-server-client.md) | server 的邏輯是不是都留在 `.server` 檔 | [src/features/feature-flag/](src/features/feature-flag/) |
-| [File structure](docs/example-2-file-structure.md)           | route 的內部檔案有沒有被外部拿去用           | [src/app/](src/app/)                                     |
-| [每幀執行的 code 不配置記憶體](docs/example-3-hot-path.md)   | `.hot` 檔的函式裡有沒有建立新物件            | [src/features/snow/](src/features/snow/)                 |
+| [File structure](docs/example-2-file-structure.md)           | route 的內部檔案有沒有被外部拿去用     | [src/app/](src/app/)                                     |
+| [每幀執行的 code 不配置記憶體](docs/example-3-hot-path.md)   | `.hot` 檔的函式裡有沒有建立新物件      | [src/features/snow/](src/features/snow/)                 |
 
 ## how to use
 

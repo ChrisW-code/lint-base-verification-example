@@ -3,7 +3,11 @@ import Link from 'next/link'
 import { Snowfall } from '@/features/snow/snowfall.client'
 
 const PAGE_LIST = [
-  { href: '/deployment', title: 'Deployment', description: 'Follows every rule. The cookie override is read on the server.' },
+  {
+    href: '/deployment',
+    title: 'Deployment',
+    description: 'Follows every rule. The cookie override is read on the server.',
+  },
   { href: '/inference', title: 'Inference', description: 'Breaks seven rules behind oxlint-disable comments.' },
 ]
 
@@ -28,9 +32,9 @@ export default function HomePage() {
           ))}
         </ul>
         <p className="hint">
-          Meanwhile, there is snow to shovel. Press and drag across the pile to scoop a snowball, then roll it over
-          the snow to grow it or throw it. Once two snowballs have grown eyes, knock them together to build a snowman.
-          Click a snowman three times to knock it over.
+          Meanwhile, there is snow to shovel. Press and drag across the pile to scoop a snowball, then roll it over the
+          snow to grow it or throw it. Once two snowballs have grown eyes, knock them together to build a snowman. Click
+          a snowman three times to knock it over.
         </p>
       </section>
       <Snowfall maxPileHeight={40} />

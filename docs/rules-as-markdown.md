@@ -104,7 +104,9 @@ export default async function BillingLayout({ children }: { children: React.Reac
 ```tsx
 // Incorrect: session-provider.client.tsx
 const [session, setSession] = useState(null)
-useEffect(() => { fetch('/api/session').then(/* ... */) }, [])
+useEffect(() => {
+  fetch('/api/session').then(/* ... */)
+}, [])
 if (!session) return null
 return <SessionContext value={session}>{children}</SessionContext>
 ```
@@ -175,11 +177,17 @@ Why: one name per symbol across the codebase, and renames are safe.
 
 ```tsx
 // Correct: src/components/page-header.tsx
-export function PageHeader() { /* ... */ }
+export function PageHeader() {
+  /* ... */
+}
 // Correct: src/app/dashboard/page.tsx
-export default function DashboardPage() { /* ... */ }
+export default function DashboardPage() {
+  /* ... */
+}
 // Incorrect: src/components/page-header.tsx
-export default function PageHeader() { /* ... */ }
+export default function PageHeader() {
+  /* ... */
+}
 ```
 
 ## Where does a new file go?

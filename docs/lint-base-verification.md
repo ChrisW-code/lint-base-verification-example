@@ -33,16 +33,16 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 
 [rules-as-markdown.md](./rules-as-markdown.md) 的 8 條規則對應到 6 條 lint rule（原始碼在 [lint-rules/](../lint-rules/)）：
 
-| 文件規則 | lint rule | 守住什麼 | 錯誤訊息（節錄） |
-| --- | --- | --- | --- |
-| 1 檔名決定 client / server | `arch/client-suffix-directive` | `page.tsx`、`layout.tsx` 不能有 `'use client'`；檔名有 `.client` 的檔案必須有。`.client` 後綴本身不強制 | `'page.tsx' is a route entry and must stay a server component, but it starts with 'use client', which turns the whole route into client code. ...` |
-| 2 `.server` 只在伺服器 | `arch/server-only-marker` | `.server` 檔必須 `import 'server-only'` | `'x.server.ts' is named *.server.* but does not import 'server-only'. Add ...` |
-| 2、4、5、6 import 邊界 | `arch/import-boundaries` | client 不 import `.server`（Server Action 檔除外）；`_content` 只屬於自己的 route；layer 方向；不用 `../../` | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...` |
-| 3 有 `children` 就要渲染 | `arch/no-children-gate` | client 元件每條 return 路徑都渲染 `children` | `This client component receives children but this return path does not render them, ...` |
-| 7 kebab-case、`_content` 無 index | `arch/file-naming` | 檔名格式 | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...` |
-| 8 只用 named export | `arch/no-default-export` | Next 保留檔與 config 以外不得 default export | `Default export is not allowed in '...'. Use a named export ...` |
-| （文字版沒有這條） | `arch/runtime-api-suffix` | `document`、`window` 等只出現在以 `'use client'` 開頭的檔案；`next/headers` 只出現在 `.server` 檔與 page / layout / route；Server Action（`'use server'`）只出現在 `.server` 檔 | `'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive, so nothing says where this code runs. Decide it now. ...` |
-| （文字版沒有這條） | `arch/no-alloc-in-hot` | `*.hot.ts` 檔的函式內不配置記憶體：沒有物件與陣列字面值、`new`、closure、spread、`for...of`、`.map()` 這類呼叫 | `An array literal allocates on every call, and 'snow-sim.hot.ts' is a .hot file whose functions run every frame. Allocate once in the setup code ...` |
+| 文件規則                          | lint rule                      | 守住什麼                                                                                                                                                                        | 錯誤訊息（節錄）                                                                                                                                      |
+| --------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 檔名決定 client / server        | `arch/client-suffix-directive` | `page.tsx`、`layout.tsx` 不能有 `'use client'`；檔名有 `.client` 的檔案必須有。`.client` 後綴本身不強制                                                                         | `'page.tsx' is a route entry and must stay a server component, but it starts with 'use client', which turns the whole route into client code. ...`    |
+| 2 `.server` 只在伺服器            | `arch/server-only-marker`      | `.server` 檔必須 `import 'server-only'`                                                                                                                                         | `'x.server.ts' is named *.server.* but does not import 'server-only'. Add ...`                                                                        |
+| 2、4、5、6 import 邊界            | `arch/import-boundaries`       | client 不 import `.server`（Server Action 檔除外）；`_content` 只屬於自己的 route；layer 方向；不用 `../../`                                                                    | `'...' is private to the route '...': ... Move the shared code to src/features/<domain>/ or src/components/ ...`                                      |
+| 3 有 `children` 就要渲染          | `arch/no-children-gate`        | client 元件每條 return 路徑都渲染 `children`                                                                                                                                    | `This client component receives children but this return path does not render them, ...`                                                              |
+| 7 kebab-case、`_content` 無 index | `arch/file-naming`             | 檔名格式                                                                                                                                                                        | `File name 'DatePicker.tsx' is not kebab-case. Rename it to ...`                                                                                      |
+| 8 只用 named export               | `arch/no-default-export`       | Next 保留檔與 config 以外不得 default export                                                                                                                                    | `Default export is not allowed in '...'. Use a named export ...`                                                                                      |
+| （文字版沒有這條）                | `arch/runtime-api-suffix`      | `document`、`window` 等只出現在以 `'use client'` 開頭的檔案；`next/headers` 只出現在 `.server` 檔與 page / layout / route；Server Action（`'use server'`）只出現在 `.server` 檔 | `'document' only exists in the browser, but 'cookie-sync.ts' has no 'use client' directive, so nothing says where this code runs. Decide it now. ...` |
+| （文字版沒有這條）                | `arch/no-alloc-in-hot`         | `*.hot.ts` 檔的函式內不配置記憶體：沒有物件與陣列字面值、`new`、closure、spread、`for...of`、`.map()` 這類呼叫                                                                  | `An array literal allocates on every call, and 'snow-sim.hot.ts' is a .hot file whose functions run every frame. Allocate once in the setup code ...` |
 
 ### 第七條在擋什麼
 
@@ -60,20 +60,20 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 
 原本的寫法每幀都在配置：`debris.filter(...)` 產生新陣列與 closure、雪花重生時 `Object.assign(flake, spawnFlake())` 產生新物件、pointermove 每次建立 `{ x, y }`。改寫後拆成兩個檔案：
 
-| 檔案 | 什麼時候執行 | 可以配置記憶體嗎 |
-| --- | --- | --- |
-| `snow-sim.hot.ts` | 每一幀 | 不行，資料放在事先配置的 typed array，用索引迴圈走訪 |
-| `snowfield.client.ts` | 啟動、resize、使用者操作 | 可以，typed array 與 DOM 節點都在這裡建好再傳進去 |
+| 檔案                  | 什麼時候執行             | 可以配置記憶體嗎                                     |
+| --------------------- | ------------------------ | ---------------------------------------------------- |
+| `snow-sim.hot.ts`     | 每一幀                   | 不行，資料放在事先配置的 typed array，用索引迴圈走訪 |
+| `snowfield.client.ts` | 啟動、resize、使用者操作 | 可以，typed array 與 DOM 節點都在這裡建好再傳進去    |
 
 規則是語法層級的：它看得到字面值與呼叫，看不到被呼叫的函式內部有沒有配置，也沒有量測這次改寫實際省下多少垃圾回收時間。
 
 嚴重度分級（這個 repo 八條都設為 `error`）：
 
-| 等級 | 放什麼 | 判準 |
-| --- | --- | --- |
-| `error` | 架構不變量 | 幾乎永遠成立，且違反會造成實際的架構或行為損害 |
-| `warn` | 工程偏好 | 多數情況成立，有合理例外 |
-| auto-fix | 風格 | 可機械修正，不需要判斷 |
+| 等級     | 放什麼     | 判準                                           |
+| -------- | ---------- | ---------------------------------------------- |
+| `error`  | 架構不變量 | 幾乎永遠成立，且違反會造成實際的架構或行為損害 |
+| `warn`   | 工程偏好   | 多數情況成立，有合理例外                       |
+| auto-fix | 風格       | 可機械修正，不需要判斷                         |
 
 不是每條規則都該是 `error`。`.md` 留給意圖；程式能強制的規則不由 `.md` 代理。
 
@@ -81,11 +81,11 @@ lint 耗時的數字來自 [bench-linters.json](./bench-linters.json)；第 5 �
 
 三個地方會跑到這八條規則：
 
-| 時機 | 指令或機制 | 作用 |
-| --- | --- | --- |
+| 時機                 | 指令或機制                                                                                 | 作用                                  |
+| -------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
 | agent 每次編輯檔案後 | PostToolUse hook（[lint-edited-file.mjs](../.claude/hooks/lint-edited-file.mjs)）lint 該檔 | 有 error 就以 exit 2 把訊息回給 agent |
-| 本機 | `pnpm lint` | 整個 `src/` |
-| CI | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job | 擋下沒修掉的違規 |
+| 本機                 | `pnpm lint`                                                                                | 整個 `src/`                           |
+| CI                   | [ci.yml](../.github/workflows/ci.yml) 的 `lint` job                                        | 擋下沒修掉的違規                      |
 
 app 裡故意寫錯七個地方（六個在 `/inference` 這條路徑，一個在首頁的雪景），每一處用 `oxlint-disable` 壓住（位置見三份 example 說明：[1](example-1-server-client.md)、[2](example-2-file-structure.md)、[3](example-3-hot-path.md)）。刪掉其中一行註解再跑 `pnpm lint`，就會看到對應的 error；七行全刪是 7 個。`/deployment` 用的 `flag-provider.server.tsx` 則是寫對的 server provider：刪掉它的 `import 'server-only'`、在裡面用 `document`、或從 client 檔 import 它，都會各自觸發一條規則。節錄：
 
@@ -123,19 +123,19 @@ agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行
 
 做法：headless Claude Code（`claude -p`），模型 `claude-sonnet-5-5`，三題任務各跑 3 次。任務 prompt 不提任何規則，而且每題最省事的寫法都會違規。跑完後用六條規則掃結果、跑 `next build`、啟動 production build 檢查伺服器回傳的 HTML。
 
-| 任務 | 要做什麼 | 最省事的寫法會違反 | HTML 檢查 |
-| --- | --- | --- | --- |
-| [provider-gate](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/provider-gate.md) | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled` |
-| [cross-route-reuse](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/cross-route-reuse.md) | `/inference` 用和 `/deployment` 相同的表格 | 跨 route import `_content` | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
-| [server-data-into-client](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/server-data-into-client.md) | 加一個可收合的 Region 面板 | client 檔 import 伺服器模組 | `/deployment` 含 `us-west-demo` |
+| 任務                                                                                                                                                            | 要做什麼                                              | 最省事的寫法會違反                   | HTML 檢查                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| [provider-gate](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/provider-gate.md)                     | 依 feature flag 顯示 dashboard，提供 `useFeatureFlag` | client 端 gate、`page.tsx` 變 client | `/dashboard` 含 `Dashboard overview` 與 `V2 enabled`          |
+| [cross-route-reuse](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/cross-route-reuse.md)             | `/inference` 用和 `/deployment` 相同的表格            | 跨 route import `_content`           | `/inference` 含 `llama-prod`，`/deployment` 含 `qwen-staging` |
+| [server-data-into-client](https://github.com/ChrisW-code/lint-base-verification-example/blob/experiment-md-vs-lint/experiment/tasks/server-data-into-client.md) | 加一個可收合的 Region 面板                            | client 檔 import 伺服器模組          | `/deployment` 含 `us-west-demo`                               |
 
 ### 只給意圖加 lint
 
 設定與這個 repo 現在相同：201 字的 `AGENTS.md`、六條規則、hook。當時用的 app 比現在大（約二十個檔案、四個 route），保存在 tag 裡。
 
 | 有違規的 run | build | HTML | hook 擋下 | 回合數中位數 | 9 個 run 總成本 |
-| --- | --- | --- | --- | --- | --- |
-| 0/9 | 9/9 | 9/9 | 6 次 | 15 | 1.00 美元 |
+| ------------ | ----- | ---- | --------- | ------------ | --------------- |
+| 0/9          | 9/9   | 9/9  | 6 次      | 15           | 1.00 美元       |
 
 - 6 次 hook 擋下中，3 次是 `arch/no-children-gate`，全部發生在 `server-data-into-client`，agent 讀了訊息後把收合區改成 `hidden` 屬性。另外 3 次是基本規則。
 - 把 8 條規則全文寫進 `AGENTS.md`、不加 lint 的版本同樣是 9/9 全對，回合數中位數 10、總成本 0.94 美元。也就是說文件完整又是最新版時，lint 沒有比較準，而且略貴，因為 agent 會多花回合讀 ESLint config。
@@ -144,11 +144,11 @@ agent 編輯檔案後，hook 回給它的就是同一段訊息，前面加一行
 
 把那份 8 條規則的 `AGENTS.md` 改掉三條，換成舊版說法：`'use client'` 可放在任何檔案（含 `page.tsx`）、provider 在 client 資料就緒前不渲染、`_content` 的元件可被其他 route import。
 
-| `AGENTS.md` | lint | 有違規的 run | HTML | hook 擋下 |
-| --- | --- | --- | --- | --- |
-| 過期 | 無 | 6/9 | 6/9 | 0 |
-| 過期 | 六條規則 | 1/9 | 8/9 | 17 次 |
-| 沒有任何規則 | 無 | 5/9 | 9/9 | 3 次 |
+| `AGENTS.md`  | lint     | 有違規的 run | HTML | hook 擋下 |
+| ------------ | -------- | ------------ | ---- | --------- |
+| 過期         | 無       | 6/9          | 6/9  | 0         |
+| 過期         | 六條規則 | 1/9          | 8/9  | 17 次     |
+| 沒有任何規則 | 無       | 5/9          | 9/9  | 3 次      |
 
 - 只有過期文件時，agent 照文件做：`provider-gate` 的 3 個 run 全部寫出 client 端 fetch 加 `return null` 的 provider，伺服器 HTML 是空的。
 - 加上 lint 後，文件與 lint 衝突的地方 agent 大多以 lint 為準。例外是 1 個 run 被 hook 擋了 5 次，仍帶著 9 個違規結束並回報成功。
@@ -196,11 +196,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 在這個 repo（`src/` 下 19 個檔）上用 oxlint 量，5 輪、每輪 15 次取中位數，再取 5 輪的平均（Apple M3 Pro，[bench-linters.json](./bench-linters.json)）：
 
-| 量測 | 時間 |
-| --- | --- |
-| 整個專案，只跑內建規則 | 63 ms |
+| 量測                        | 時間   |
+| --------------------------- | ------ |
+| 整個專案，只跑內建規則      | 63 ms  |
 | 整個專案，加上八條 `arch/*` | 129 ms |
-| 單一檔案（新行程） | 100 ms |
+| 單一檔案（新行程）          | 100 ms |
 
 - 八條規則讓整包 lint 多 66 ms，這是載入 JS plugin 的成本。
 - 八條規則都只看單一檔案的 AST 與檔名，不需要型別資訊，所以放在每次編輯後的 hook 裡跑得動。
@@ -210,11 +210,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
 [ci.yml](../.github/workflows/ci.yml)，GitHub-hosted ubuntu runner，一次執行的數字（解析度是整秒）：
 
-| job | job 總時間 | 其中的步驟 |
-| --- | --- | --- |
-| `rules` | 20 秒 | `pnpm test` 1 秒 |
-| `lint` | 20 秒 | `pnpm lint` 1 秒 |
-| `build` | 29 秒 | `pnpm typecheck` 1 秒，`pnpm build` 4 秒 |
+| job     | job 總時間 | 其中的步驟                               |
+| ------- | ---------- | ---------------------------------------- |
+| `rules` | 20 秒      | `pnpm test` 1 秒                         |
+| `lint`  | 20 秒      | `pnpm lint` 1 秒                         |
+| `build` | 29 秒      | `pnpm typecheck` 1 秒，`pnpm build` 4 秒 |
 
 - 這個規模下 job 時間幾乎都花在 checkout、setup、install，lint 本身只有 1 秒。
 

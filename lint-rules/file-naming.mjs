@@ -6,7 +6,9 @@ const INDEX_FILE = /^index\.tsx?$/
 export const fileNaming = {
   meta: {
     type: 'problem',
-    docs: { description: 'File names are kebab-case and _content folders have no index file' },
+    docs: {
+      description: 'File names are kebab-case and _content folders have no index file',
+    },
     schema: [],
     messages: {
       notKebab:
@@ -26,10 +28,18 @@ export const fileNaming = {
             .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
             .replace(/[_\s]+/g, '-')
             .toLowerCase()
-          context.report({ node: node.body[0] ?? node, messageId: 'notKebab', data: { basename, suggested } })
+          context.report({
+            node: node.body[0] ?? node,
+            messageId: 'notKebab',
+            data: { basename, suggested },
+          })
         }
         if (parentFolder === '_content' && INDEX_FILE.test(basename)) {
-          context.report({ node: node.body[0] ?? node, messageId: 'contentIndex', data: { basename } })
+          context.report({
+            node: node.body[0] ?? node,
+            messageId: 'contentIndex',
+            data: { basename },
+          })
         }
       },
     }

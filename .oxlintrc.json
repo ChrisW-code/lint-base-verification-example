@@ -1,24 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "nextjs",
-    "react"
-  ],
-  "jsPlugins": [
-    "./lint-rules/index.mjs"
-  ],
+  "plugins": ["typescript", "nextjs", "react"],
+  "jsPlugins": ["./lint-rules/index.mjs"],
   "categories": {
     "correctness": "off"
   },
   "env": {
     "builtin": true
   },
-  "ignorePatterns": [
-    ".next/**",
-    "node_modules/**",
-    "next-env.d.ts"
-  ],
+  "ignorePatterns": [".next/**", "node_modules/**", "next-env.d.ts"],
   "rules": {
     "for-direction": "error",
     "no-async-promise-executor": "error",

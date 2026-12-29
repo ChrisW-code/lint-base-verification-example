@@ -15,8 +15,8 @@
 例如 agent 它拿到的需求通常是「加一個 flag 決定這個功能要不要顯示」，需求裡沒有說這個值該在 server 讀還是在瀏覽器讀。agent 不知道我們在意 FCP，它只要讓功能動起來、不要出錯。於是它寫出這樣的 code：
 
 ```ts
-if (typeof document === "undefined") return false;
-return document.cookie.includes("flag-new-table=1");
+if (typeof document === 'undefined') return false
+return document.cookie.includes('flag-new-table=1')
 ```
 
 這段 code 不會報錯，型別檢查會過，畫面最後也是對的。只是 server 那一次 render 什麼都沒拿到，server render 等於沒用上。review 也很難發現，因為沒有任何東西壞掉。
