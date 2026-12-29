@@ -1,4 +1,4 @@
-import rule from './no-default-export.mjs'
+import { noDefaultExport as rule } from './no-default-export.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 const code = 'export default function Thing() { return null }'

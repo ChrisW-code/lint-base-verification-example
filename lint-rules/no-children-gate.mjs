@@ -1,9 +1,8 @@
 import path from 'node:path'
 
 const CLIENT_FILE = /\.client\.tsx?$/
-const FUNCTION_TYPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'])
 
-export default {
+export const noChildrenGate = {
   meta: {
     type: 'problem',
     docs: { description: 'A client component that receives children must render them on every return path' },

@@ -53,7 +53,7 @@ function isTypeOnly(node) {
   return specifiers.length > 0 && specifiers.every((specifier) => specifier.importKind === 'type')
 }
 
-export default {
+export const importBoundaries = {
   meta: {
     type: 'problem',
     docs: { description: 'Enforce client/server, _content, layer direction and relative-depth import boundaries' },

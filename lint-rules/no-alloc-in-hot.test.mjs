@@ -1,4 +1,4 @@
-import rule from './no-alloc-in-hot.mjs'
+import { noAllocInHot as rule } from './no-alloc-in-hot.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 const hot = '/repo/src/features/snow/snow-sim.hot.ts'

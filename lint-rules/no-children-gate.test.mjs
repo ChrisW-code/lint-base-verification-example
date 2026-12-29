@@ -1,4 +1,4 @@
-import rule from './no-children-gate.mjs'
+import { noChildrenGate as rule } from './no-children-gate.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 const filename = '/repo/src/components/gate.client.tsx'

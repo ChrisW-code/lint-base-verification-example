@@ -1,4 +1,4 @@
-import rule from './server-only-marker.mjs'
+import { serverOnlyMarker as rule } from './server-only-marker.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 ruleTester.run('server-only-marker', rule, {

@@ -1,13 +1,13 @@
-import clientSuffixDirective from './client-suffix-directive.mjs'
-import fileNaming from './file-naming.mjs'
-import importBoundaries from './import-boundaries.mjs'
-import noAllocInHot from './no-alloc-in-hot.mjs'
-import noChildrenGate from './no-children-gate.mjs'
-import noDefaultExport from './no-default-export.mjs'
-import runtimeApiSuffix from './runtime-api-suffix.mjs'
-import serverOnlyMarker from './server-only-marker.mjs'
+import { clientSuffixDirective } from './client-suffix-directive.mjs'
+import { fileNaming } from './file-naming.mjs'
+import { importBoundaries } from './import-boundaries.mjs'
+import { noAllocInHot } from './no-alloc-in-hot.mjs'
+import { noChildrenGate } from './no-children-gate.mjs'
+import { noDefaultExport } from './no-default-export.mjs'
+import { runtimeApiSuffix } from './runtime-api-suffix.mjs'
+import { serverOnlyMarker } from './server-only-marker.mjs'
 
-export const plugin = {
+const plugin = {
   meta: { name: 'arch' },
   rules: {
     'client-suffix-directive': clientSuffixDirective,
@@ -21,5 +21,5 @@ export const plugin = {
   },
 }
 
-export const archRules = Object.fromEntries(Object.keys(plugin.rules).map((name) => [`arch/${name}`, 'error']))
+// oxlint-disable-next-line arch/no-default-export -- oxlint loads a JS plugin from its default export
 export default plugin

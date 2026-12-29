@@ -1,4 +1,4 @@
-import rule from './runtime-api-suffix.mjs'
+import { runtimeApiSuffix as rule } from './runtime-api-suffix.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 ruleTester.run('runtime-api-suffix', rule, {

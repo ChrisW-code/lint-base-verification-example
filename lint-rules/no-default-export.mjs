@@ -4,7 +4,7 @@ const NEXT_RESERVED_FILE =
   /^(page|layout|loading|error|global-error|not-found|template|default|route|proxy|middleware)\.[jt]sx?$/
 const CONFIG_FILE = /\.config\.[cm]?[jt]s$/
 
-export default {
+export const noDefaultExport = {
   meta: {
     type: 'problem',
     docs: { description: 'Use named exports except in Next reserved files and config files' },

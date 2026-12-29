@@ -3,7 +3,7 @@ import path from 'node:path'
 const KEBAB_BASENAME = /^[a-z0-9]+(-[a-z0-9]+)*(\.(client|server|hot))?(\.test)?\.[cm]?[jt]sx?$/
 const INDEX_FILE = /^index\.tsx?$/
 
-export default {
+export const fileNaming = {
   meta: {
     type: 'problem',
     docs: { description: 'File names are kebab-case and _content folders have no index file' },

@@ -25,7 +25,7 @@ const ALLOCATING_METHOD = new Set([
 ])
 const FUNCTION_NODE = 'FunctionDeclaration, FunctionExpression, ArrowFunctionExpression'
 
-export default {
+export const noAllocInHot = {
   meta: {
     type: 'problem',
     docs: { description: 'Functions in *.hot.ts(x) files run every frame and must not allocate' },

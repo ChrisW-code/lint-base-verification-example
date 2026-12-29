@@ -7,7 +7,7 @@ const CLIENT_FILE = /\.client\.tsx?$/
 const SERVER_FILE = /\.server\.tsx?$/
 const NEXT_SERVER_ENTRY_FILE = /^(page|layout|template|default|route|proxy|middleware)\.tsx?$/
 
-export default {
+export const runtimeApiSuffix = {
   meta: {
     type: 'problem',
     docs: { description: "Browser-only APIs need a 'use client' file; server-only APIs and Server Actions need a *.server.* file" },

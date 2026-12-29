@@ -7,7 +7,7 @@ const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd
 const filePath = input.tool_input?.file_path
 const relativePath = filePath ? path.relative(projectDir, path.resolve(projectDir, filePath)) : ''
 
-if (!/^src\/.+\.tsx?$/.test(relativePath.split(path.sep).join('/')) || !existsSync(path.join(projectDir, relativePath))) {
+if (!/^(src\/.+\.tsx?|lint-rules\/.+\.mjs)$/.test(relativePath.split(path.sep).join('/')) || !existsSync(path.join(projectDir, relativePath))) {
   process.exit(0)
 }
 

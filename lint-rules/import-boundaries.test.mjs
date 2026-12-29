@@ -1,4 +1,4 @@
-import rule from './import-boundaries.mjs'
+import { importBoundaries as rule } from './import-boundaries.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 ruleTester.run('import-boundaries', rule, {

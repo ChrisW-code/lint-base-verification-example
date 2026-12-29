@@ -3,7 +3,7 @@ import path from 'node:path'
 const CLIENT_FILE = /\.client\.tsx?$/
 const ROUTE_ENTRY_FILE = /^(page|layout|template|default)\.tsx?$/
 
-export default {
+export const clientSuffixDirective = {
   meta: {
     type: 'problem',
     docs: { description: "A *.client.* file starts with 'use client', and a route entry never does" },

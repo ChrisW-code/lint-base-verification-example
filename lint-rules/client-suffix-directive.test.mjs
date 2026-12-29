@@ -1,4 +1,4 @@
-import rule from './client-suffix-directive.mjs'
+import { clientSuffixDirective as rule } from './client-suffix-directive.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 ruleTester.run('client-suffix-directive', rule, {

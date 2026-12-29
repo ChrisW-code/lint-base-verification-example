@@ -2,7 +2,7 @@ import path from 'node:path'
 
 const SERVER_FILE = /\.server\.tsx?$/
 
-export default {
+export const serverOnlyMarker = {
   meta: {
     type: 'problem',
     docs: { description: "Every *.server.ts(x) file must import 'server-only'" },

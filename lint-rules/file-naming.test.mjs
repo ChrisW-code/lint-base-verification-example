@@ -1,4 +1,4 @@
-import rule from './file-naming.mjs'
+import { fileNaming as rule } from './file-naming.mjs'
 import { ruleTester } from './rule-tester.mjs'
 
 const code = 'export const a = 1'
